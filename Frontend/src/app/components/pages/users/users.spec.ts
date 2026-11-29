@@ -19,6 +19,23 @@ describe('Users', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should search by ID and restore all rows when the query is cleared and submitted', () => {
+    const page = fixture.nativeElement as HTMLElement;
+    const form = page.querySelector<HTMLFormElement>('app-search form')!;
+    const picker = form.querySelector<HTMLElement>('.field-picker')!;
+    const query = form.querySelector<HTMLInputElement>('input')!;
+    picker.hidePopover = () => {};
+    Array.from(picker.querySelectorAll('button')).find(button => button.textContent?.trim() === 'ID')!.click();
+
+    query.value = '13045';
+    form.dispatchEvent(new Event('submit', { cancelable: true }));
+    expect(component.visibleUsers().map(user => user.id)).toEqual([13045]);
+
+    query.value = '';
+    form.dispatchEvent(new Event('submit', { cancelable: true }));
+    expect(component.visibleUsers()).toHaveLength(5);
+  });
+
   it('should apply the date range and state together and clear them on reset', () => {
     const page = fixture.nativeElement as HTMLElement;
     const panel = page.querySelector<HTMLElement>('#users-filters')!;

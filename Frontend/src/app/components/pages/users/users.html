@@ -2,14 +2,7 @@
   <div class="users-heading">
     <h1 id="users-title">Users</h1>
     <div class="toolbar">
-      <form class="search-form" (submit)="applySearch($event, searchField.value, searchQuery.value)">
-        <select #searchField aria-label="Search field">
-          <option value="phone">Phone</option>
-          <option value="email">Email</option>
-          <option value="name">Name</option>
-        </select>
-        <input #searchQuery type="search" placeholder="Press enter to search" aria-label="Search users" />
-      </form>
+      <app-search (searchChange)="matchesSearch.set($event)" />
       <app-filter [users]="users()" (filterChange)="matchesFilters.set($event)" />
       <button type="button" class="control" (click)="exportUsers()">
         <span aria-hidden="true">⇧</span> Export

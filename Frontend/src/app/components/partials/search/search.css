@@ -1,0 +1,110 @@
+.search-form {
+  display: flex;
+  max-width: calc(100vw - 104px);
+  color: #626e78;
+  background: #fff;
+  border: 1px solid #d8d8d8;
+  border-radius: 11px;
+}
+
+button,
+input {
+  color: inherit;
+  font: inherit;
+}
+
+.field-trigger,
+input {
+  min-height: 42px;
+  padding: 0 14px;
+  border: 0;
+}
+
+.field-trigger {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  color: #202020;
+  font-weight: 600;
+  cursor: pointer;
+  background: #f5f6f7;
+  border-inline-end: 1px solid #e6e6e6;
+  border-start-start-radius: 10px;
+  border-end-start-radius: 10px;
+}
+
+.field-trigger:has(+ .field-picker:popover-open) {
+  background: #dbe0e4;
+}
+
+input {
+  width: 210px;
+  min-width: 0;
+  background: transparent;
+  border-start-end-radius: 10px;
+  border-end-end-radius: 10px;
+}
+
+.caret {
+  border: 5px solid transparent;
+  border-block-start-color: #48515b;
+  border-block-end: 0;
+}
+
+.field-picker {
+  width: min(240px, calc(100vw - 24px));
+  max-height: 55dvh;
+  padding: 8px 0;
+  overflow-y: auto;
+  color: #656565;
+  background: #fff;
+  border: 1px solid #e7e7e7;
+  border-radius: 11px;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 14%);
+}
+
+@supports (position-area: block-end) {
+  .field-picker {
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline;
+    justify-self: start;
+    inset: auto;
+    margin: 4px 0;
+  }
+}
+
+.field-option {
+  display: flex;
+  width: 100%;
+  min-height: 40px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  text-align: start;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+}
+
+.field-option:hover {
+  background: #f2f5f8;
+}
+
+.field-option[aria-pressed='true'] {
+  color: #fff;
+  background: #006fe6;
+}
+
+.field-option:focus-visible {
+  outline-offset: -3px;
+}
+
+.checkmark {
+  width: 14px;
+  height: 8px;
+  margin-block-start: -4px;
+  border-inline-start: 3px solid currentColor;
+  border-block-end: 3px solid currentColor;
+  transform: rotate(-45deg);
+}

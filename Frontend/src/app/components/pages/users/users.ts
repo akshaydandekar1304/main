@@ -2,9 +2,9 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, signal } from '@angular/core';
 
 import { Filter } from '../../partials/filter/filter';
+import { Search } from '../../partials/search/search';
 import type { UserRow } from '../../../shared/interfaces/UserRow';
 
-type SearchField = 'phone' | 'email' | 'name';
 type SortField = 'id' | 'name' | 'joined';
 
 const sampleUsers: UserRow[] = [
@@ -16,14 +16,14 @@ const sampleUsers: UserRow[] = [
 ];
 
 @Component({
-  imports: [DatePipe, Filter],
+  imports: [DatePipe, Filter, Search],
   selector: 'app-users',
   styleUrl: './users.css',
   templateUrl: './users.html',
 })
 export class Users {
   readonly users = signal(sampleUsers);
-  private readonly search = signal<{ field: SearchField; value: string }>({ field: 'phone', value: '' });
+  readonly matchesSearch = signal<(user: UserRow) => boolean>(() => true);
   readonly matchesFilters = signal<(user: UserRow) => boolean>(() => true);
   readonly sort = signal<{ field: SortField; ascending: boolean }>({ field: 'id', ascending: false });
   readonly selectedUser = signal<UserRow | null>(null);
@@ -57,12 +57,12 @@ export class Users {
     chat: 'M6 3h12a5 5 0 0 1 5 5v7a5 5 0 0 1-5 5h-4l-2 2-2-2H6a5 5 0 0 1-5-5V8a5 5 0 0 1 5-5Z',
   };
   readonly visibleUsers = computed(() => {
-    const { field, value } = this.search();
+    const matchesSearch = this.matchesSearch();
     const matchesFilters = this.matchesFilters();
     const { field: sortField, ascending } = this.sort();
 
     return this.users()
-      .filter(user => matchesFilters(user) && user[field].toLowerCase().includes(value))
+      .filter(user => matchesFilters(user) && matchesSearch(user))
       .sort((first, second) => {
         const order = sortField === 'id' ? first.id - second.id
           : sortField === 'joined' ? Date.parse(first.joined) - Date.parse(second.joined)
@@ -70,13 +70,6 @@ export class Users {
         return ascending ? order : -order;
       });
   });
-
-  applySearch(event: SubmitEvent, field: string, query: string): void {
-    event.preventDefault();
-    if (field === 'phone' || field === 'email' || field === 'name') {
-      this.search.set({ field, value: query.trim().toLowerCase() });
-    }
-  }
 
   sortBy(field: SortField): void {
     this.sort.update(current => ({ field, ascending: current.field !== field || !current.ascending }));
