@@ -1,11 +1,5 @@
 import { Component } from '@angular/core';
-
-interface NavigationItem {
-  label: string;
-  icon: string;
-  iconSrc?: string;
-  children?: string[];
-}
+import type { NavigationItem } from '../../../shared/interfaces/NavigationItem';
 
 @Component({
   imports: [],
@@ -18,8 +12,7 @@ export class ExplorerPanel {
   activeItem = 'Reports';
   private openGroups = new Set<string>(['Reports']);
 
-  // Set to '/your-logo.svg' when you add a logo file under Frontend/public.
-  readonly logoSrc: string | null = null;
+  readonly logoSrc = '/icons/BananaChimp.svg';
 
   readonly items: NavigationItem[] = [
     { label: 'Dashboard', icon: '', iconSrc: '/icons/dashboard-outline-badged.svg' },

@@ -5,14 +5,10 @@
   (mouseleave)="collapse()"
   aria-label="Main navigation"
 >
-  <a class="brand" href="#" aria-label="APPX home" (click)="$event.preventDefault()">
-    @if (isExpanded && logoSrc) {
-      <img class="brand-image" [src]="logoSrc" alt="APPX" />
-    } @else {
-      <span class="brand-mark" aria-hidden="true"><span></span></span>
-      @if (isExpanded) {
-        <span class="brand-name">APP<span>X</span></span>
-      }
+  <a class="brand" href="#" aria-label="Banana Chimp home" (click)="$event.preventDefault()">
+    <img class="brand-image" [src]="logoSrc" alt="Banana Chimp" />
+    @if (isExpanded) {
+      <span class="brand-name">Banana Chimp</span>
     }
   </a>
 

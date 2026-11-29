@@ -1,0 +1,122 @@
+<main class="dashboard-page">
+  <section class="page-heading" aria-labelledby="dashboard-title">
+    <div>
+      <h1 id="dashboard-title">Analytics</h1>
+      <p class="today">{{ today }}</p>
+    </div>
+    <button class="outline-button filters-button" type="button" popovertarget="dashboard-filters">
+      <img class="filter-icon-image" src="/icons/Filter.svg" alt="" aria-hidden="true" />
+      Filters
+    </button>
+    <section id="dashboard-filters" class="filters-panel" popover aria-labelledby="filters-title">
+      <header class="filters-header">
+        <h2 id="filters-title">Filters</h2>
+        <button type="button" class="filters-close" popovertarget="dashboard-filters"
+          popovertargetaction="hide" aria-label="Close filters">×</button>
+      </header>
+      <div class="filters-body">
+        <fieldset>
+          <legend>Filter By</legend>
+          <div class="filter-periods">
+            @for (period of filterPeriods; track period) {
+              <label>
+                <input class="visually-hidden" type="radio" name="dashboard-period"
+                  [checked]="filterPeriod() === period" (change)="filterPeriod.set(period)" />
+                <span>{{ period }}</span>
+              </label>
+            }
+          </div>
+        </fieldset>
+        @switch (filterPeriod()) {
+          @case ('Daily') {
+            <input type="date" aria-label="Date" [value]="filterDate" />
+          }
+          @case ('Weekly') {
+            <input type="week" aria-label="Week" />
+          }
+          @case ('Monthly') {
+            <input type="month" aria-label="Month" [value]="filterDate.slice(0, 7)" />
+          }
+          @case ('Custom') {
+            <label>Start date <input type="date" /></label>
+            <label>End date <input type="date" /></label>
+          }
+        }
+      </div>
+    </section>
+  </section>
+
+  <section class="summary-grid" aria-label="Key statistics">
+    <article class="summary-card rank-card">
+      <h2>Rank</h2>
+      <div class="metric-content">
+        <p class="metric-value">#2,369</p>
+        <p class="previous-value">Previous: 914</p>
+      </div>
+      <p class="update-note">Updates every 24hrs</p>
+    </article>
+
+    <article class="summary-card">
+      <div class="card-heading">
+        <h2>Sales Volume</h2>
+        <span class="change-indicator"><span aria-hidden="true"></span>0%</span>
+      </div>
+      <div class="metric-content">
+        <p class="metric-value">0</p>
+        <p class="previous-value">Previous: 0</p>
+      </div>
+      <span class="accent-line" aria-hidden="true"></span>
+    </article>
+
+    <article class="summary-card">
+      <div class="card-heading">
+        <h2>Revenue</h2>
+        <span class="change-indicator"><span aria-hidden="true"></span>0%</span>
+      </div>
+      <div class="metric-content">
+        <p class="metric-value">₹0</p>
+        <p class="previous-value">Previous: 0</p>
+      </div>
+      <span class="accent-line" aria-hidden="true"></span>
+    </article>
+  </section>
+
+  <section class="analysis-section" aria-labelledby="analysis-title">
+    <div class="analysis-heading">
+      <h2 id="analysis-title">Analysis</h2>
+      <label class="period-select">
+        <span class="visually-hidden">Choose analysis category</span>
+        <select>
+          <option>Sales</option>
+          <option>Enrollments</option>
+          <option>Courses</option>
+        </select>
+        <span class="select-chevron" aria-hidden="true"></span>
+      </label>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-wrap">
+        <svg class="sales-chart" viewBox="0 0 1300 280" preserveAspectRatio="none" role="img" aria-labelledby="chart-title chart-description">
+          <title id="chart-title">Sales during November</title>
+          <desc id="chart-description">Sales rise to a peak on November 20, reach their highest point on November 22, then settle near zero.</desc>
+          <defs>
+            <linearGradient id="sales-fill" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0%" stop-color="#7435e8" stop-opacity="0.48" />
+              <stop offset="100%" stop-color="#7435e8" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+          <path class="chart-area" d="M0 188 L100 258 L200 258 L300 258 L400 90 L500 258 L600 20 L700 150 L800 258 L900 210 L1000 226 L1100 222 L1200 258 L1300 258 L1300 280 L0 280 Z" />
+          <path class="chart-line" d="M0 188 L100 258 L200 258 L300 258 L400 90 L500 258 L600 20 L700 150 L800 258 L900 210 L1000 226 L1100 222 L1200 258 L1300 258" />
+          <circle class="chart-point" cx="700" cy="150" r="5" />
+        </svg>
+        <div class="chart-tooltip"><strong>23rd Nov</strong><span><i></i>2,660</span></div>
+      </div>
+      <div class="date-axis" aria-hidden="true">
+        <span>17th Nov</span><span>18th Nov</span><span>19th Nov</span><span>20th Nov</span>
+        <span>21st Nov</span><span>22nd Nov</span><span>23rd Nov</span><span>24th Nov</span>
+        <span>25th Nov</span><span>26th Nov</span><span>27th Nov</span><span>28th Nov</span><span>29th Nov</span>
+      </div>
+    </div>
+  </section>
+</main>
