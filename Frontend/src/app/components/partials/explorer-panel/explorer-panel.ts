@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, input } from '@angular/core';
 import type { NavigationItem } from '../../../shared/interfaces/NavigationItem';
 
 @Component({
@@ -8,7 +8,12 @@ import type { NavigationItem } from '../../../shared/interfaces/NavigationItem';
   templateUrl: './explorer-panel.html',
 })
 export class ExplorerPanel {
-  isExpanded = false;
+  readonly pinnedOpen = input(false);
+  private isHoverExpanded = false;
+
+  get isExpanded(): boolean {
+    return this.pinnedOpen() || this.isHoverExpanded;
+  }
   activeItem = 'Reports';
   private openGroups = new Set<string>(['Reports']);
 
@@ -56,11 +61,11 @@ export class ExplorerPanel {
   ];
 
   expand(): void {
-    this.isExpanded = true;
+    this.isHoverExpanded = true;
   }
 
   collapse(): void {
-    this.isExpanded = false;
+    this.isHoverExpanded = false;
   }
 
   isGroupOpen(label: string): boolean {

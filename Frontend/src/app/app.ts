@@ -1,32 +1,18 @@
-import { Component, HostListener } from '@angular/core';
-import { Dashboard } from './components/pages/dashboard/dashboard';
+import { Component, signal } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
 import { ExplorerPanel } from './components/partials/explorer-panel/explorer-panel';
+import { Header } from './components/partials/header/header';
 
 @Component({
-  imports: [ExplorerPanel, Dashboard],
+  imports: [ExplorerPanel, Header, RouterOutlet],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
 })
 export class App {
-  isAdminMenuOpen = false;
+  readonly explorerOpen = signal(false);
 
-  toggleAdminMenu(event: MouseEvent): void {
-    event.stopPropagation();
-    this.isAdminMenuOpen = !this.isAdminMenuOpen;
-  }
-
-  closeAdminMenu(): void {
-    this.isAdminMenuOpen = false;
-  }
-
-  @HostListener('document:click')
-  closeMenuOnOutsideClick(): void {
-    this.closeAdminMenu();
-  }
-
-  @HostListener('document:keydown.escape')
-  closeMenuOnEscape(): void {
-    this.closeAdminMenu();
+  toggleExplorer(): void {
+    this.explorerOpen.update(open => !open);
   }
 }

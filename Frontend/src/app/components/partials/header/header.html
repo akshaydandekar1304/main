@@ -1,1 +1,54 @@
-<p>header works!</p>
+<header class="topbar">
+  <button class="sidebar-toggle" type="button" aria-label="Toggle explorer panel" aria-controls="explorer-panel"
+    [attr.aria-expanded]="explorerOpen()" (click)="explorerToggle.emit()">
+    <img src="/icons/explore.svg" alt="" />
+  </button>
+
+  <label class="global-search">
+    <span class="search-glass" aria-hidden="true"></span>
+    <input type="search" placeholder="Search" aria-label="Search" />
+    <span class="shortcut" aria-hidden="true">⌘ /</span>
+  </label>
+
+  <div class="profile-menu-wrap">
+    <button
+      class="profile-button"
+      type="button"
+      aria-label="Admin account menu"
+      aria-haspopup="menu"
+      [attr.aria-expanded]="isAdminMenuOpen"
+      (click)="toggleAdminMenu($event)"
+    >
+      <span class="profile-avatar" aria-hidden="true">A</span>
+      <span>Admin</span>
+      <span class="profile-chevron" aria-hidden="true"></span>
+    </button>
+
+    @if (isAdminMenuOpen) {
+      <div class="profile-menu" role="menu" aria-label="Admin account">
+        <div class="profile-menu-heading">
+          <span class="profile-avatar profile-avatar-large" aria-hidden="true">A</span>
+          <span class="profile-details">
+            <strong>Admin</strong>
+            <span>admin&#64;educonnect.com</span>
+          </span>
+        </div>
+        <div class="profile-menu-actions">
+          <button type="button" role="menuitem" (click)="closeAdminMenu()">
+            <svg class="account-action-icon" viewBox="0 0 20 20" aria-hidden="true">
+              <circle cx="10" cy="6" r="3.2" fill="currentColor" />
+              <path d="M3 18c.5-4 2.8-6 7-6s6.5 2 7 6" fill="currentColor" />
+            </svg>
+            Profile
+          </button>
+          <button type="button" role="menuitem" (click)="closeAdminMenu()">
+            <svg class="account-action-icon logout-action-icon" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M8 3H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4M11 6l4 4-4 4m4-4H6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" />
+            </svg>
+            Logout
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+</header>
