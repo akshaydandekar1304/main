@@ -1,0 +1,60 @@
+<button type="button" class="control filters-trigger" popovertarget="users-filters">
+  <img src="/icons/Filter.svg" alt="" /> Filters
+</button>
+<section #filters id="users-filters" class="users-filters" popover aria-labelledby="users-filter-title"
+  (toggle)="$event.newState === 'open' && restoreFilters(filterForm, filterBody); toDate.setCustomValidity('')">
+  <form #filterForm (submit)="applyFilters($event, filterForm, filters, toDate)">
+    <header class="filter-header">
+      <h2 id="users-filter-title">Filters</h2>
+      <button type="button" class="filter-close" popovertarget="users-filters"
+        popovertargetaction="hide" aria-label="Close filters">×</button>
+    </header>
+    <div #filterBody class="filter-body">
+      <label>User Type
+        <select name="type">
+          <option value="">All</option>
+          <option value="student">Student</option>
+          <option value="staff">Staff</option>
+        </select>
+      </label>
+      <label>User Refer Credits
+        <select name="credits">
+          <option value="">Select Credits</option>
+          <option value="with">With credits</option>
+          <option value="without">Without credits</option>
+        </select>
+      </label>
+      <label>User Status
+        <select name="status">
+          <option value="">All</option>
+          <option value="enabled">Enabled</option>
+          <option value="disabled">Disabled</option>
+        </select>
+      </label>
+      <div class="filter-dates">
+        <label>From <input type="date" name="from" (input)="toDate.setCustomValidity('')" /></label>
+        <label>To <input #toDate type="date" name="to" (input)="toDate.setCustomValidity('')" /></label>
+      </div>
+      <label>OTP Status
+        <select name="otp">
+          <option value="">All</option>
+          <option value="verified">Verified</option>
+          <option value="unverified">Unverified</option>
+        </select>
+      </label>
+      <label>State
+        <select name="state">
+          <option value="">All</option>
+          @for (location of states(); track location) {
+            <option [value]="location">{{ location }}</option>
+          }
+        </select>
+      </label>
+    </div>
+    <footer class="filter-footer">
+      <button type="button" class="filter-reset"
+        (click)="resetFilters(filterForm); toDate.setCustomValidity('')">Reset all</button>
+      <button type="submit" class="control filter-apply">Apply filter</button>
+    </footer>
+  </form>
+</section>

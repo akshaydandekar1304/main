@@ -27,4 +27,19 @@ describe('App', () => {
     expect(compiled.querySelector('app-header header')).toBeTruthy();
     expect(compiled.querySelector('h1')?.textContent).toContain('Analytics');
   });
+
+  it('should open Users from the Reports group', async () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    const page = fixture.nativeElement as HTMLElement;
+    page.querySelector<HTMLButtonElement>('.sidebar-toggle')?.click();
+    fixture.detectChanges();
+    const usersLink = page.querySelector<HTMLAnchorElement>('a[href="/reports/users"]');
+    expect(usersLink).toBeTruthy();
+    usersLink?.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(TestBed.inject(Router).url).toBe('/reports/users');
+    expect(page.querySelector('app-users h1')?.textContent).toBe('Users');
+  });
 });

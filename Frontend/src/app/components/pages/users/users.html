@@ -1,0 +1,122 @@
+<main class="users-page">
+  <div class="users-heading">
+    <h1 id="users-title">Users</h1>
+    <div class="toolbar">
+      <form class="search-form" (submit)="applySearch($event, searchField.value, searchQuery.value)">
+        <select #searchField aria-label="Search field">
+          <option value="phone">Phone</option>
+          <option value="email">Email</option>
+          <option value="name">Name</option>
+        </select>
+        <input #searchQuery type="search" placeholder="Press enter to search" aria-label="Search users" />
+      </form>
+      <app-filter [users]="users()" (filterChange)="matchesFilters.set($event)" />
+      <button type="button" class="control" (click)="exportUsers()">
+        <span aria-hidden="true">⇧</span> Export
+      </button>
+      <button type="button" class="control primary" (click)="addDialog.showModal()">Add New</button>
+    </div>
+  </div>
+
+  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="users-title">
+    <table aria-labelledby="users-title">
+      <thead>
+        <tr>
+          <th scope="col" [attr.aria-sort]="sortDirection('id')">
+            <button type="button" (click)="sortBy('id')">S. No. <span aria-hidden="true">↕</span></button>
+          </th>
+          <th scope="col" [attr.aria-sort]="sortDirection('name')">
+            <button type="button" (click)="sortBy('name')">User Details <span aria-hidden="true">↕</span></button>
+          </th>
+          <th scope="col">Location</th>
+          <th scope="col" [attr.aria-sort]="sortDirection('joined')">
+            <button type="button" (click)="sortBy('joined')">Date and Time <span aria-hidden="true">↕</span></button>
+          </th>
+          <th scope="col">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (user of visibleUsers(); track user.id) {
+          <tr>
+            <td>{{ user.id }}</td>
+            <td>
+              <div class="user-details">
+                <span class="avatar" aria-hidden="true">{{ user.name.charAt(0).toUpperCase() }}</span>
+                <div class="user-contact">
+                  <strong>{{ user.name }}</strong>
+                  <span>{{ user.email }}</span>
+                  <span>{{ user.phone }}</span>
+                  <span>{{ user.handle }}</span>
+                </div>
+              </div>
+            </td>
+            <td><strong>State:</strong> {{ user.state }}</td>
+            <td><time [attr.datetime]="user.joined">{{ user.joined | date:'hh:mm a, d MMM yyyy':'+0530' }}</time></td>
+            <td>
+              <button class="control row-action" type="button" [attr.popovertarget]="'user-actions-' + user.id"
+                [attr.aria-label]="'Actions for ' + user.name">
+                Actions <span class="chevron" aria-hidden="true"></span>
+              </button>
+              <div #rowMenu class="row-menu" popover [id]="'user-actions-' + user.id"
+                role="group" [attr.aria-label]="'Actions for ' + user.name">
+                @for (group of actionGroups; track $index) {
+                  <div class="action-group">
+                    @for (item of group; track item.label) {
+                      @if (item.action === 'enabled') {
+                        <label class="menu-action">
+                          <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="actionIcons[item.icon]" /></svg>
+                          {{ item.label }}
+                          <input #enabledSwitch type="checkbox" role="switch" class="enabled-switch"
+                            [checked]="user.enabled !== false"
+                            (change)="setUserEnabled(user.id, enabledSwitch.checked)" />
+                        </label>
+                      } @else {
+                        <button class="menu-action" type="button" [disabled]="item.action !== 'details'"
+                          (click)="rowMenu.hidePopover(); selectedUser.set(user); details.showModal()">
+                          <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="actionIcons[item.icon]" /></svg>
+                          {{ item.label }}
+                        </button>
+                      }
+                    }
+                  </div>
+                }
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td class="empty" colspan="5">No users match your search or filters.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <dialog #addDialog aria-labelledby="add-user-title">
+    <form #addForm (submit)="addUser($event, addForm, addDialog)">
+      <h2 id="add-user-title">Add User</h2>
+      <label>Name <input name="name" required /></label>
+      <label>Email <input name="email" type="email" required /></label>
+      <label>Phone <input name="phone" type="tel" required /></label>
+      <label>Username <input name="handle" /></label>
+      <label>State <input name="state" required /></label>
+      <div class="dialog-actions">
+        <button type="button" class="control" (click)="addDialog.close()">Cancel</button>
+        <button type="submit" class="control primary">Add User</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog #details aria-labelledby="user-details-title">
+    <form method="dialog">
+      @if (selectedUser(); as user) {
+        <h2 id="user-details-title">{{ user.name }}</h2>
+        <div class="user-contact">
+          <span>{{ user.email }}</span>
+          <span>{{ user.phone }}</span>
+          <span>{{ user.handle }}</span>
+          <span>{{ user.state }}</span>
+        </div>
+      }
+      <button type="submit" class="control">Close</button>
+    </form>
+  </dialog>
+</main>

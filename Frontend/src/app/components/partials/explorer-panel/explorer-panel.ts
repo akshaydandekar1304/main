@@ -1,13 +1,15 @@
-import { Component, input } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import type { NavigationItem } from '../../../shared/interfaces/NavigationItem';
 
 @Component({
-  imports: [],
+  imports: [RouterLink, RouterLinkActive],
   selector: 'app-explorer-panel',
   styleUrl: './explorer-panel.css',
   templateUrl: './explorer-panel.html',
 })
 export class ExplorerPanel {
+  private readonly router = inject(Router);
   readonly pinnedOpen = input(false);
   private isHoverExpanded = false;
 
@@ -73,12 +75,24 @@ export class ExplorerPanel {
   }
 
   select(item: NavigationItem): void {
+    if (item.label === 'Dashboard') {
+      void this.router.navigateByUrl('/');
+    }
     if (!this.isExpanded) this.expand();
     this.activeItem = item.label;
     if (item.children) {
       if (this.openGroups.has(item.label)) this.openGroups.delete(item.label);
       else this.openGroups.add(item.label);
     }
+  }
+
+  isItemActive(label: string): boolean {
+    if (this.router.isActive('/reports/users', {
+      paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored',
+    })) {
+      return label === 'Reports';
+    }
+    return this.activeItem === label;
   }
 
   selectChild(label: string, event: MouseEvent): void {

@@ -235,6 +235,12 @@
   color: #222;
 }
 
+a.subnav-item {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+}
+
 button:focus-visible,
 a:focus-visible,
 input:focus-visible {

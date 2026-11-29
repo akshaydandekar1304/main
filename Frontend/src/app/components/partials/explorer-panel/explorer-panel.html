@@ -29,7 +29,7 @@
         <button
           class="nav-item"
           type="button"
-          [class.active]="activeItem === item.label"
+          [class.active]="isItemActive(item.label)"
           [attr.aria-expanded]="item.children ? isGroupOpen(item.label) : null"
           (click)="select(item)"
         >
@@ -49,12 +49,17 @@
         @if (isExpanded && item.children && isGroupOpen(item.label)) {
           <div class="subnav">
             @for (child of item.children; track child) {
-              <button
-                class="subnav-item"
-                type="button"
-                [class.active]="activeItem === child"
-                (click)="selectChild(child, $event)"
-              >{{ child }}</button>
+              @if (item.label === 'Reports' && child === 'Users') {
+                <a class="subnav-item" routerLink="/reports/users" routerLinkActive="active"
+                  ariaCurrentWhenActive="page">Users</a>
+              } @else {
+                <button
+                  class="subnav-item"
+                  type="button"
+                  [class.active]="activeItem === child"
+                  (click)="selectChild(child, $event)"
+                >{{ child }}</button>
+              }
             }
           </div>
         }
