@@ -1,16 +1,15 @@
 import { Component, output, signal } from '@angular/core';
-import type { UserRow } from '../../../shared/interfaces/UserRow';
+import type { SearchField } from '../../../shared/interfaces/SearchField';
+import type { UserPredicate } from '../../../shared/custom-types/UserPredicate';
 
-const searchFields = [
+const searchFields: readonly SearchField[] = [
   { key: 'phone', label: 'Phone' },
   { key: 'email', label: 'Email' },
   { key: 'name', label: 'Name' },
   { key: 'id', label: 'ID' },
   { key: 'handle', label: 'Username' },
   { key: 'state', label: 'State' },
-] as const;
-
-type SearchField = (typeof searchFields)[number];
+];
 
 @Component({
   imports: [],
@@ -21,7 +20,7 @@ type SearchField = (typeof searchFields)[number];
 export class Search {
   readonly fields = searchFields;
   readonly selectedField = signal<SearchField>(searchFields[0]);
-  readonly searchChange = output<(user: UserRow) => boolean>();
+  readonly searchChange = output<UserPredicate>();
 
   selectField(field: SearchField, picker: HTMLElement, queryInput: HTMLInputElement): void {
     this.selectedField.set(field);

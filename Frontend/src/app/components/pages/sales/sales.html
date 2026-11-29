@@ -1,0 +1,160 @@
+﻿<main class="sales-page">
+  <nav class="sales-views panel" aria-label="Sales views">
+    @for (tab of views; track tab) {
+      <button type="button" [attr.aria-pressed]="view() === tab"
+        (click)="view.set(tab)">{{ tab }}</button>
+    }
+  </nav>
+
+  <header class="sales-heading">
+    <h1 id="sales-title">{{ view() }}</h1>
+    <div class="toolbar">
+      <app-search (searchChange)="matchesSearch.set($event)" />
+      <app-filter [users]="customers" [salesMode]="true" (filterChange)="matchesFilters.set($event)" />
+      <button class="add-sale" type="button" aria-label="Add sale" (click)="openSaleForm(saleForm, addDialog, null)">+</button>
+    </div>
+  </header>
+
+  <div class="table-wrap panel" tabindex="0" role="region" aria-labelledby="sales-title">
+    <table aria-labelledby="sales-title">
+      <thead>
+        <tr>
+          <th scope="col">User Details</th>
+          <th scope="col">{{ view() === 'Sales' ? 'Info' : 'Transaction' }}</th>
+          <th scope="col">Earnings</th>
+          <th scope="col">Remark</th>
+          <th scope="col">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (sale of visibleSales(); track sale.transactionId) {
+          <tr>
+            <td>
+              <div class="customer">
+                <span class="avatar" aria-hidden="true">{{ sale.customer.name.charAt(0) }}</span>
+                <div class="customer-details">
+                  <strong>{{ sale.customer.name }}</strong>
+                  <span>{{ sale.customer.email }}</span>
+                  <span>{{ sale.customer.phone }}</span>
+                  <span>#{{ sale.customer.id }}</span>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div class="sale-info">
+                <div><strong>Transaction ID:</strong> {{ sale.transactionId }}</div>
+                @if (view() === 'Sales') {
+                  <div><strong>Product:</strong> {{ sale.product }}</div>
+                  <div><strong>Type:</strong> {{ sale.type }}</div>
+                }
+                <div><strong>Date &amp; Time:</strong> {{ sale.date | date:"dd-MM-yyyy 'at' hh:mm a":'+0530' }}</div>
+                @if (view() === 'Sales') {
+                  <div><strong>Expiry Date:</strong> {{ sale.expiry | date:'dd-MM-yyyy' }}</div>
+                  <span class="status" [class.expired]="!isActive(sale)">
+                    {{ sale.enabled === false ? 'Disabled' : isActive(sale) ? 'Active' : 'Expired' }}
+                  </span>
+                }
+              </div>
+            </td>
+            <td>{{ sale.earnings | currency:'INR':'symbol':'1.0-2' }}</td>
+            <td>
+              <div class="remark">
+                <span>{{ sale.remark || 'No Remarks' }}</span>
+                <button class="remark-button" type="button" (click)="selectedSale.set(sale); remarkText.value = sale.remark ?? ''; remarkDialog.showModal()">
+                  {{ sale.remark ? 'Edit Remark' : 'Add Remark' }}
+                </button>
+              </div>
+            </td>
+            <td>
+              <button class="outline actions-trigger" type="button" [attr.popovertarget]="'sale-actions-' + sale.transactionId"
+                [attr.aria-label]="'Actions for ' + sale.transactionId">
+                Actions <span class="chevron" aria-hidden="true"></span>
+              </button>
+              <div #actions class="actions-menu panel" popover [id]="'sale-actions-' + sale.transactionId"
+                role="group" [attr.aria-label]="'Actions for ' + sale.transactionId">
+                <button type="button" class="sale-action" (click)="actions.hidePopover(); selectedSale.set(sale); details.showModal()">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="actionIcons.view" /></svg>
+                  View Details
+                </button>
+                @for (option of switches; track option.field) {
+                  <label class="sale-action">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="actionIcons.info" /></svg>
+                    {{ option.label }}
+                    <input #saleSwitch class="sale-switch" type="checkbox" role="switch"
+                      [checked]="sale[option.field] !== false"
+                      (change)="setSaleOption(sale, option.field, saleSwitch.checked)" />
+                  </label>
+                }
+                <button type="button" class="sale-action"
+                  (click)="actions.hidePopover(); openSaleForm(saleForm, addDialog, sale)">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="actionIcons.edit" /></svg>
+                  Edit Sale
+                </button>
+                <button type="button" class="sale-action" disabled>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="actionIcons.chat" /></svg>
+                  Chat with User
+                </button>
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td class="empty" colspan="5">No sales match your search or filters.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <dialog #remarkDialog aria-labelledby="remark-title">
+    <form (submit)="saveRemark($event, remarkDialog, remarkText.value)">
+      <h2 id="remark-title">Sale remark</h2>
+      <label>Remark <textarea #remarkText rows="4"></textarea></label>
+      <footer class="dialog-actions">
+        <button class="outline" type="button" (click)="remarkDialog.close()">Cancel</button>
+        <button class="outline" type="submit">Save remark</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog #details aria-labelledby="sale-details-title">
+    <form method="dialog">
+      <h2 id="sale-details-title">Sale details</h2>
+      @if (selectedSale(); as sale) {
+        <div class="sale-info">
+          <div><strong>Transaction ID:</strong> {{ sale.transactionId }}</div>
+          <div><strong>Customer:</strong> {{ sale.customer.name }}</div>
+          <div><strong>Product:</strong> {{ sale.product }}</div>
+          <div><strong>Earnings:</strong> {{ sale.earnings | currency:'INR' }}</div>
+          <div><strong>Invoice:</strong> {{ sale.invoiceEnabled === false ? 'Disabled' : 'Enabled' }}</div>
+        </div>
+      }
+      <button class="outline" type="submit">Close</button>
+    </form>
+  </dialog>
+
+  <dialog #addDialog aria-labelledby="add-sale-title">
+    <form #saleForm (submit)="saveSale($event, saleForm, addDialog)">
+      <h2 id="add-sale-title">{{ editingSale() ? 'Edit sale' : 'Add sale' }}</h2>
+      <label>Customer
+        <select name="customer" required>
+          <option value="">Select customer</option>
+          @for (customer of customers; track customer.id) {
+            <option [value]="customer.id">{{ customer.name }}</option>
+          }
+        </select>
+      </label>
+      <label>Product <input name="product" required /></label>
+      <label>Type
+        <select name="type">
+          <option>Batches</option>
+          <option>Test Series</option>
+        </select>
+      </label>
+      <label>Earnings (INR) <input name="earnings" type="number" min="0" step="0.01" required /></label>
+      <label>Expiry date <input name="expiry" type="date" required /></label>
+      <footer class="dialog-actions">
+        <button class="outline" type="button" (click)="addDialog.close()">Cancel</button>
+        <button class="outline" type="submit">{{ editingSale() ? 'Save changes' : 'Add sale' }}</button>
+      </footer>
+    </form>
+  </dialog>
+</main>

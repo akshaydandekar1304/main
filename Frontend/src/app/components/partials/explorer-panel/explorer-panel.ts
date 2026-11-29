@@ -87,8 +87,8 @@ export class ExplorerPanel {
   }
 
   isItemActive(label: string): boolean {
-    if (this.router.isActive('/reports/users', {
-      paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored',
+    if (this.router.isActive('/reports', {
+      paths: 'subset', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored',
     })) {
       return label === 'Reports';
     }

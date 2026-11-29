@@ -49,9 +49,9 @@
         @if (isExpanded && item.children && isGroupOpen(item.label)) {
           <div class="subnav">
             @for (child of item.children; track child) {
-              @if (item.label === 'Reports' && child === 'Users') {
-                <a class="subnav-item" routerLink="/reports/users" routerLinkActive="active"
-                  ariaCurrentWhenActive="page">Users</a>
+              @if (item.label === 'Reports' && (child === 'Users' || child === 'Sales')) {
+                <a class="subnav-item" [routerLink]="['/reports', child.toLowerCase()]" routerLinkActive="active"
+                  ariaCurrentWhenActive="page">{{ child }}</a>
               } @else {
                 <button
                   class="subnav-item"

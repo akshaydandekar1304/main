@@ -1,11 +1,14 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, signal } from '@angular/core';
+import type { SortField } from '../../../shared/custom-types/SortField';
+import type { UserSort } from '../../../shared/interfaces/UserSort';
+import type { UserAction } from '../../../shared/interfaces/UserAction';
+import type { UserPredicate } from '../../../shared/custom-types/UserPredicate';
 
+import { actionIcons } from '../../../shared/action-icons';
 import { Filter } from '../../partials/filter/filter';
 import { Search } from '../../partials/search/search';
 import type { UserRow } from '../../../shared/interfaces/UserRow';
-
-type SortField = 'id' | 'name' | 'joined';
 
 const sampleUsers: UserRow[] = [
   { id: 13048, name: 'Sam Kapoor', email: 'sam@example.com', phone: '5550101', handle: '@sam', state: 'Madhya Pradesh', joined: '2026-11-29T14:11:00+05:30', referralCredits: 20, otpVerified: true },
@@ -23,15 +26,11 @@ const sampleUsers: UserRow[] = [
 })
 export class Users {
   readonly users = signal(sampleUsers);
-  readonly matchesSearch = signal<(user: UserRow) => boolean>(() => true);
-  readonly matchesFilters = signal<(user: UserRow) => boolean>(() => true);
-  readonly sort = signal<{ field: SortField; ascending: boolean }>({ field: 'id', ascending: false });
+  readonly matchesSearch = signal<UserPredicate>(() => true);
+  readonly matchesFilters = signal<UserPredicate>(() => true);
+  readonly sort = signal<UserSort>({ field: 'id', ascending: false });
   readonly selectedUser = signal<UserRow | null>(null);
-  readonly actionGroups: readonly (readonly {
-    label: string;
-    icon: keyof Users['actionIcons'];
-    action?: 'details' | 'enabled';
-  }[])[] = [
+  readonly actionGroups: readonly (readonly UserAction[])[] = [
     [
       { label: 'View User Details', icon: 'view', action: 'details' },
       { label: 'Enabled', icon: 'info', action: 'enabled' },
@@ -49,13 +48,7 @@ export class Users {
       { label: 'WhatsApp Chat', icon: 'chat' },
     ],
   ];
-  readonly actionIcons = {
-    view: 'M12 4C6 4 2 8 1 12c1 4 5 8 11 8s10-4 11-8c-1-4-5-8-11-8Zm0 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z',
-    info: 'M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22Zm-1 10h2v7h-2Zm1-5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Z',
-    edit: 'm3 15 11-11a3 3 0 0 1 4 0l2 2a3 3 0 0 1 0 4L9 21l-7 1Zm11-9 4 4 1-1a1 1 0 0 0 0-2l-2-2a1 1 0 0 0-2 0Z',
-    reset: 'M20 3v6h-6l2.3-2.3A7 7 0 0 0 5 12H3a9 9 0 0 1 14.7-7L20 3ZM4 21v-6h6l-2.3 2.3A7 7 0 0 0 19 12h2a9 9 0 0 1-14.7 7L4 21Z',
-    chat: 'M6 3h12a5 5 0 0 1 5 5v7a5 5 0 0 1-5 5h-4l-2 2-2-2H6a5 5 0 0 1-5-5V8a5 5 0 0 1 5-5Z',
-  };
+  readonly actionIcons = actionIcons;
   readonly visibleUsers = computed(() => {
     const matchesSearch = this.matchesSearch();
     const matchesFilters = this.matchesFilters();

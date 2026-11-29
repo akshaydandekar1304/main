@@ -1,7 +1,9 @@
 import { Component, computed, input, output } from '@angular/core';
 import type { UserRow } from '../../../shared/interfaces/UserRow';
+import type { UserFilters } from '../../../shared/interfaces/UserFilters';
+import type { UserPredicate } from '../../../shared/custom-types/UserPredicate';
 
-const emptyFilters = { type: '', credits: '', status: '', from: '', to: '', otp: '', state: '' };
+const emptyFilters: UserFilters = { type: '', credits: '', status: '', from: '', to: '', otp: '', state: '' };
 
 @Component({
   imports: [],
@@ -11,7 +13,8 @@ const emptyFilters = { type: '', credits: '', status: '', from: '', to: '', otp:
 })
 export class Filter {
   readonly users = input<readonly UserRow[]>([]);
-  readonly filterChange = output<(user: UserRow) => boolean>();
+  readonly salesMode = input(false);
+  readonly filterChange = output<UserPredicate>();
   readonly states = computed(() => [...new Set(this.users().map(user => user.state))].sort());
   private filters = emptyFilters;
 
@@ -35,7 +38,7 @@ export class Filter {
   ): void {
     event.preventDefault();
     const data = new FormData(form);
-    const read = (field: keyof typeof emptyFilters) => String(data.get(field) ?? '');
+    const read = (field: keyof UserFilters) => String(data.get(field) ?? '');
     const from = read('from');
     const to = read('to');
     if (from && to && from > to) {
@@ -50,7 +53,7 @@ export class Filter {
     panel.hidePopover();
   }
 
-  private setFilters(filters: typeof emptyFilters): void {
+  private setFilters(filters: UserFilters): void {
     this.filters = filters;
     const { type, credits, status, from, to, otp, state } = filters;
     const fromTime = from ? Date.parse(from + 'T00:00:00+05:30') : -Infinity;
