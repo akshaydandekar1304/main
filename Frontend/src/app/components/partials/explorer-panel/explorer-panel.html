@@ -1,0 +1,68 @@
+<aside
+  class="explorer-panel"
+  [class.expanded]="isExpanded"
+  (mouseenter)="expand()"
+  (mouseleave)="collapse()"
+  aria-label="Main navigation"
+>
+  <a class="brand" href="#" aria-label="APPX home" (click)="$event.preventDefault()">
+    @if (isExpanded && logoSrc) {
+      <img class="brand-image" [src]="logoSrc" alt="APPX" />
+    } @else {
+      <span class="brand-mark" aria-hidden="true"><span></span></span>
+      @if (isExpanded) {
+        <span class="brand-name">APP<span>X</span></span>
+      }
+    }
+  </a>
+
+  @if (isExpanded) {
+    <label class="search-box">
+      <span class="search-icon" aria-hidden="true"></span>
+      <input type="search" placeholder="Search" aria-label="Search navigation" />
+    </label>
+  } @else {
+    <button class="rail-search" type="button" aria-label="Expand navigation to search" (click)="expand()">
+      <span class="search-icon" aria-hidden="true"></span>
+    </button>
+  }
+
+  <nav class="navigation" aria-label="Sections">
+    @for (item of items; track item.label) {
+      <div class="nav-group">
+        <button
+          class="nav-item"
+          type="button"
+          [class.active]="activeItem === item.label"
+          [attr.aria-expanded]="item.children ? isGroupOpen(item.label) : null"
+          (click)="select(item)"
+        >
+          @if (item.iconSrc) {
+            <img class="nav-icon-image" [src]="item.iconSrc" alt="" aria-hidden="true" />
+          } @else {
+            <span class="nav-icon" aria-hidden="true">{{ item.icon }}</span>
+          }
+          @if (isExpanded) {
+            <span class="nav-label">{{ item.label }}</span>
+            @if (item.children) {
+              <span class="chevron" [class.open]="isGroupOpen(item.label)" aria-hidden="true"></span>
+            }
+          }
+        </button>
+
+        @if (isExpanded && item.children && isGroupOpen(item.label)) {
+          <div class="subnav">
+            @for (child of item.children; track child) {
+              <button
+                class="subnav-item"
+                type="button"
+                [class.active]="activeItem === child"
+                (click)="selectChild(child, $event)"
+              >{{ child }}</button>
+            }
+          </div>
+        }
+      </div>
+    }
+  </nav>
+</aside>
