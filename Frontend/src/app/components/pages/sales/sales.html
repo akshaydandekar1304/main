@@ -66,7 +66,7 @@
               </td>
               <td>
                 <app-action-menu #actions [menuId]="'sale-actions-' + sale.transactionId" [label]="'Actions for ' + sale.transactionId">
-                  <button type="button" class="sale-action" (click)="actions.close(); selectedSale.set(sale); details.showModal()">
+                  <button type="button" class="sale-action" (click)="actions.close(); details.open(sale)">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="actionIcons.view" /></svg>
                     View Details
                   </button>
@@ -113,21 +113,7 @@
     </form>
   </dialog>
 
-  <dialog #details aria-labelledby="sale-details-title">
-    <form method="dialog">
-      <h2 id="sale-details-title">Sale details</h2>
-      @if (selectedSale(); as sale) {
-        <div class="sale-info">
-          <div><strong>Transaction ID:</strong> {{ sale.transactionId }}</div>
-          <div><strong>Customer:</strong> {{ sale.customer.name }}</div>
-          <div><strong>Product:</strong> {{ sale.product }}</div>
-          <div><strong>Earnings:</strong> {{ sale.earnings | currency:'INR' }}</div>
-          <div><strong>Invoice:</strong> {{ sale.invoiceEnabled === false ? 'Disabled' : 'Enabled' }}</div>
-        </div>
-      }
-      <button class="outline" type="submit">Close</button>
-    </form>
-  </dialog>
+  <app-sales-details #details />
 
   <dialog #addDialog aria-labelledby="add-sale-title">
     <form #saleForm (submit)="saveSale($event, saleForm, addDialog)">

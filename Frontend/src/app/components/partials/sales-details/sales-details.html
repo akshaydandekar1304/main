@@ -1,0 +1,45 @@
+<dialog #drawer aria-labelledby="sales-details-title" (close)="clearSelection()"
+  (click)="closeOnBackdropClick($event)">
+  <header>
+    <h2 id="sales-details-title">Sales Details</h2>
+    <form method="dialog">
+      <button type="submit" aria-label="Close sales details" autofocus>&times;</button>
+    </form>
+  </header>
+
+  @if (sale(); as sale) {
+    <div class="card">
+      <table class="details" aria-labelledby="sales-details-title">
+        <tbody>
+          <tr><th scope="row">Name</th><td>{{ sale.customer.name || '–' }}</td></tr>
+          <tr><th scope="row">Email</th><td>{{ sale.customer.email || '–' }}</td></tr>
+          <tr><th scope="row">Username</th><td>{{ sale.customer.handle.replace(/^@/, '') || '–' }}</td></tr>
+          <tr><th scope="row">Phone</th><td>{{ sale.customer.phone || '–' }}</td></tr>
+          <tr><th scope="row">State</th><td>{{ sale.customer.state || '–' }}</td></tr>
+          <tr>
+            <th scope="row">Transaction ID</th>
+            <td class="transaction-id">
+              @for (part of (sale.transactionId || '–').split(/(?<=[_-])/); track $index) {<wbr />{{ part }}}
+            </td>
+          </tr>
+          <tr><th scope="row">Registration Date</th><td>{{ (sale.customer.joined | date:'hh:mm a, d MMM yyyy':'+0530') || '–' }}</td></tr>
+          <tr><th scope="row">Start Date</th><td>{{ (sale.startDate | date:'dd MMM yyyy':'+0530') || '–' }}</td></tr>
+          <tr>
+            <th scope="row">Aadhaar Image</th>
+            <td>
+              @if (sale.aadhaarImageUrl; as imageUrl) {
+                <img [src]="imageUrl" alt="Customer Aadhaar document" />
+              } @else {
+                –
+              }
+            </td>
+          </tr>
+          <tr><th scope="row">Refund Status</th><td>{{ sale.refundStatus || '–' }}</td></tr>
+          <tr><th scope="row">Product</th><td>{{ sale.product || '–' }}</td></tr>
+          <tr><th scope="row">Product Type</th><td>{{ sale.type || '–' }}</td></tr>
+          <tr><th scope="row">Remark</th><td>{{ sale.remark || '–' }}</td></tr>
+        </tbody>
+      </table>
+    </div>
+  }
+</dialog>

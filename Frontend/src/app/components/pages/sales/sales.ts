@@ -6,6 +6,7 @@ import { Transactions } from './transactions/transactions';
 import type { UserRow } from '../../../shared/interfaces/UserRow';
 import { Filter } from '../../partials/filter/filter';
 import { Pagination } from '../../partials/pagination/pagination';
+import { SalesDetails } from '../../partials/sales-details/sales-details';
 import { Search } from '../../partials/search/search';
 import type { Sale } from '../../../shared/interfaces/Sale';
 import type { SaleOption } from '../../../shared/custom-types/SaleOption';
@@ -24,7 +25,7 @@ const sampleSales: Sale[] = [
 ];
 
 @Component({
-  imports: [ActionMenu, CurrencyPipe, DatePipe, Filter, Pagination, Search, Transactions],
+  imports: [ActionMenu, CurrencyPipe, DatePipe, Filter, Pagination, SalesDetails, Search, Transactions],
   selector: 'app-sales',
   styleUrls: ['./sales-table.css', './sales.css'],
   templateUrl: './sales.html',

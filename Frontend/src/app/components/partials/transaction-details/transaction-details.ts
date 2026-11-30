@@ -5,7 +5,7 @@ import type { Transaction } from '../../../shared/interfaces/Transaction';
 @Component({
   imports: [CurrencyPipe, DatePipe, DecimalPipe],
   selector: 'app-transaction-details',
-  styleUrl: './transaction-details.css',
+  styleUrls: ['../detail-drawer.css', './transaction-details.css'],
   templateUrl: './transaction-details.html',
 })
 export class TransactionDetails {
@@ -17,6 +17,16 @@ export class TransactionDetails {
     const drawer = this.drawer().nativeElement;
     drawer.scrollTop = 0;
     drawer.showModal();
+  }
+
+  protected closeOnBackdropClick(event: MouseEvent): void {
+    const drawer = this.drawer().nativeElement;
+    if (event.target !== drawer) return;
+
+    const { left, right, top, bottom } = drawer.getBoundingClientRect();
+    if (event.clientX < left || event.clientX >= right || event.clientY < top || event.clientY >= bottom) {
+      drawer.close();
+    }
   }
 
   protected clearSelection(): void {

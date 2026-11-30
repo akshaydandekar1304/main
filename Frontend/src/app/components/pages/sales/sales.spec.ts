@@ -81,4 +81,23 @@ describe('Sales', () => {
     expect(drawer.textContent).toContain('trf_demo_7390');
     expect(drawer.textContent).toContain('Refund Date and Time');
   });
+
+  it('should open the selected sale in a drawer and dismiss it from the backdrop', () => {
+    const page = fixture.nativeElement as HTMLElement;
+    const drawer = page.querySelector<HTMLDialogElement>('app-sales-details dialog')!;
+    drawer.showModal = () => { drawer.open = true; };
+    drawer.close = () => { drawer.open = false; };
+    drawer.getBoundingClientRect = () => new DOMRect(700, 0, 500, 800);
+    const menu = page.querySelector('app-action-menu')!;
+    menu.querySelector<HTMLElement>('[popover]')!.hidePopover = () => {};
+    menu.querySelector<HTMLButtonElement>('.sale-action')!.click();
+    fixture.detectChanges();
+
+    expect(drawer.open).toBe(true);
+    expect(drawer.textContent).toContain('pay_demo_13039_test');
+    drawer.dispatchEvent(new MouseEvent('click', { clientX: 750, clientY: 100 }));
+    expect(drawer.open).toBe(true);
+    drawer.dispatchEvent(new MouseEvent('click', { clientX: 650, clientY: 100 }));
+    expect(drawer.open).toBe(false);
+  });
 });

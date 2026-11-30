@@ -1,4 +1,5 @@
-<dialog #drawer aria-labelledby="transaction-details-title" (close)="clearSelection()">
+<dialog #drawer aria-labelledby="transaction-details-title" (close)="clearSelection()"
+  (click)="closeOnBackdropClick($event)">
   <header>
     <h2 id="transaction-details-title">Transaction Details</h2>
     <form method="dialog">
