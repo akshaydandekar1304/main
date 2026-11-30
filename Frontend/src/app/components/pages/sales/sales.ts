@@ -1,8 +1,9 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, linkedSignal, signal } from '@angular/core';
 import { actionIcons } from '../../../shared/action-icons';
 import type { UserRow } from '../../../shared/interfaces/UserRow';
 import { Filter } from '../../partials/filter/filter';
+import { Pagination } from '../../partials/pagination/pagination';
 import { Search } from '../../partials/search/search';
 import type { Sale } from '../../../shared/interfaces/Sale';
 import type { SaleOption } from '../../../shared/custom-types/SaleOption';
@@ -21,7 +22,7 @@ const sampleSales: Sale[] = [
 ];
 
 @Component({
-  imports: [CurrencyPipe, DatePipe, Filter, Search],
+  imports: [CurrencyPipe, DatePipe, Filter, Pagination, Search],
   selector: 'app-sales',
   styleUrl: './sales.css',
   templateUrl: './sales.html',
@@ -49,6 +50,22 @@ export class Sales {
       enabled: this.isActive(sale),
     }));
   });
+
+  readonly pageSize = signal(10);
+  readonly page = linkedSignal<number, number>({
+    source: () => Math.max(1, Math.ceil(this.visibleSales().length / this.pageSize())),
+    computation: (pageCount, previous) => Math.min(previous?.value ?? 1, pageCount),
+  });
+  readonly pagedSales = computed(() => {
+    const size = this.pageSize();
+    const start = (this.page() - 1) * size;
+    return this.visibleSales().slice(start, start + size);
+  });
+
+  setPageSize(size: number): void {
+    this.pageSize.set(size);
+    this.page.set(1);
+  }
 
   isActive(sale: Sale): boolean {
     return sale.enabled !== false && Date.now() < Date.parse(sale.expiry + 'T00:00:00+05:30') + 86_400_000;
@@ -106,6 +123,7 @@ export class Sales {
     this.sales.update(sales => editing
       ? sales.map(row => row.transactionId === sale.transactionId ? sale : row)
       : [sale, ...sales]);
+    if (!editing) this.page.set(1);
     form.reset();
     dialog.close();
   }

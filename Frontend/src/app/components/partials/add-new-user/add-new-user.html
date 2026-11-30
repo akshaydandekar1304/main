@@ -1,0 +1,36 @@
+<dialog #dialog id="add-user-dialog" aria-labelledby="add-user-title" (close)="reset(form)">
+  <header>
+    <h2 id="add-user-title">Add User</h2>
+    <button type="button" class="close" aria-label="Close Add User" (click)="dialog.close()">&times;</button>
+  </header>
+  <form #form (submit)="submit($event, form, dialog)">
+    <label>
+      <span>Name *</span>
+      <input name="name" autocomplete="name" placeholder="Name here..." required pattern=".*\S.*" autofocus />
+    </label>
+    <label>
+      <span>Email *</span>
+      <input name="email" type="email" autocomplete="email" placeholder="Email here..." required />
+    </label>
+    <label>
+      <span>User Name *
+        @if (usernameError()) {
+          <span class="error" id="add-user-username-error" role="alert">{{ usernameError() }}</span>
+        }
+      </span>
+      <input name="username" autocomplete="username" placeholder="User name here..." required
+        pattern="@?[^\s@]+" (input)="usernameError.set('')"
+        [attr.aria-invalid]="usernameError() ? 'true' : null"
+        [attr.aria-describedby]="usernameError() ? 'add-user-username-error' : null" />
+    </label>
+    <label>
+      <span>Phone *</span>
+      <input name="phone" type="tel" autocomplete="tel" placeholder="Phone No. here..." required pattern=".*\S.*" />
+    </label>
+    <label>
+      <span>Password *</span>
+      <input name="password" type="password" autocomplete="new-password" placeholder="Password here..." required />
+    </label>
+    <button type="submit" class="submit">Submit</button>
+  </form>
+</dialog>

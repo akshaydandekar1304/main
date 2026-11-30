@@ -18,4 +18,27 @@ describe('Sales', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should paginate rows and return to page one when page size changes', () => {
+    component.setPageSize(2);
+    fixture.detectChanges();
+
+    const page = fixture.nativeElement as HTMLElement;
+    const pagination = page.querySelector('app-pagination')!;
+    const rows = () => Array.from(page.querySelectorAll('tbody tr'), row => row.textContent);
+    const firstPage = rows();
+    expect(firstPage).toHaveLength(2);
+
+    pagination.querySelector<HTMLButtonElement>('button:last-child')!.click();
+    fixture.detectChanges();
+    expect(component.page()).toBe(2);
+    expect(rows()[0]).not.toBe(firstPage[0]);
+
+    const size = pagination.querySelector('select')!;
+    size.value = '10';
+    size.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(component.page()).toBe(1);
+    expect(rows()).toHaveLength(3);
+  });
 });

@@ -1,12 +1,15 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, linkedSignal, signal } from '@angular/core';
 import type { SortField } from '../../../shared/custom-types/SortField';
+import type { NewUserDetails } from '../../../shared/interfaces/NewUserDetails';
 import type { UserSort } from '../../../shared/interfaces/UserSort';
 import type { UserAction } from '../../../shared/interfaces/UserAction';
 import type { UserPredicate } from '../../../shared/custom-types/UserPredicate';
 
 import { actionIcons } from '../../../shared/action-icons';
+import { AddNewUser } from '../../partials/add-new-user/add-new-user';
 import { Filter } from '../../partials/filter/filter';
+import { Pagination } from '../../partials/pagination/pagination';
 import { Search } from '../../partials/search/search';
 import type { UserRow } from '../../../shared/interfaces/UserRow';
 
@@ -19,13 +22,14 @@ const sampleUsers: UserRow[] = [
 ];
 
 @Component({
-  imports: [DatePipe, Filter, Search],
+  imports: [AddNewUser, DatePipe, Filter, Pagination, Search],
   selector: 'app-users',
   styleUrl: './users.css',
   templateUrl: './users.html',
 })
 export class Users {
   readonly users = signal(sampleUsers);
+  readonly userHandles = computed(() => this.users().map(user => user.handle));
   readonly matchesSearch = signal<UserPredicate>(() => true);
   readonly matchesFilters = signal<UserPredicate>(() => true);
   readonly sort = signal<UserSort>({ field: 'id', ascending: false });
@@ -64,7 +68,24 @@ export class Users {
       });
   });
 
+  readonly pageSize = signal(10);
+  readonly page = linkedSignal<number, number>({
+    source: () => Math.max(1, Math.ceil(this.visibleUsers().length / this.pageSize())),
+    computation: (pageCount, previous) => Math.min(previous?.value ?? 1, pageCount),
+  });
+  readonly pagedUsers = computed(() => {
+    const size = this.pageSize();
+    const start = (this.page() - 1) * size;
+    return this.visibleUsers().slice(start, start + size);
+  });
+
+  setPageSize(size: number): void {
+    this.pageSize.set(size);
+    this.page.set(1);
+  }
+
   sortBy(field: SortField): void {
+    this.page.set(1);
     this.sort.update(current => ({ field, ascending: current.field !== field || !current.ascending }));
   }
 
@@ -77,23 +98,14 @@ export class Users {
     return sort.field === field ? (sort.ascending ? 'ascending' : 'descending') : null;
   }
 
-  addUser(event: SubmitEvent, form: HTMLFormElement, dialog: HTMLDialogElement): void {
-    event.preventDefault();
-    const fields = new FormData(form);
-    const name = String(fields.get('name')).trim();
-    const state = String(fields.get('state')).trim();
-    if (!name || !state) return;
+  addUser(details: NewUserDetails): void {
+    this.page.set(1);
     this.users.update(users => [{
-      id: Math.max(...users.map(user => user.id)) + 1,
-      name,
-      state,
-      email: String(fields.get('email')).trim(),
-      phone: String(fields.get('phone')).trim(),
-      handle: String(fields.get('handle')).trim(),
+      ...details,
+      id: users.reduce((max, user) => Math.max(max, user.id), 0) + 1,
+      state: '',
       joined: new Date().toISOString(),
     }, ...users]);
-    form.reset();
-    dialog.close();
   }
 
   exportUsers(): void {

@@ -2,12 +2,12 @@
   <div class="users-heading">
     <h1 id="users-title">Users</h1>
     <div class="toolbar">
-      <app-search (searchChange)="matchesSearch.set($event)" />
-      <app-filter [users]="users()" (filterChange)="matchesFilters.set($event)" />
+      <app-search (searchChange)="matchesSearch.set($event); page.set(1)" />
+      <app-filter [users]="users()" (filterChange)="matchesFilters.set($event); page.set(1)" />
       <button type="button" class="control" (click)="exportUsers()">
         <span aria-hidden="true">⇧</span> Export
       </button>
-      <button type="button" class="control primary" (click)="addDialog.showModal()">Add New</button>
+      <button type="button" class="control primary" aria-haspopup="dialog" (click)="addUserDialog.open()">Add New</button>
     </div>
   </div>
 
@@ -29,7 +29,7 @@
         </tr>
       </thead>
       <tbody>
-        @for (user of visibleUsers(); track user.id) {
+        @for (user of pagedUsers(); track user.id) {
           <tr>
             <td>{{ user.id }}</td>
             <td>
@@ -43,7 +43,7 @@
                 </div>
               </div>
             </td>
-            <td><strong>State:</strong> {{ user.state }}</td>
+            <td><strong>State:</strong> {{ user.state || 'Not provided' }}</td>
             <td><time [attr.datetime]="user.joined">{{ user.joined | date:'hh:mm a, d MMM yyyy':'+0530' }}</time></td>
             <td>
               <button class="control row-action" type="button" [attr.popovertarget]="'user-actions-' + user.id"
@@ -83,20 +83,10 @@
     </table>
   </div>
 
-  <dialog #addDialog aria-labelledby="add-user-title">
-    <form #addForm (submit)="addUser($event, addForm, addDialog)">
-      <h2 id="add-user-title">Add User</h2>
-      <label>Name <input name="name" required /></label>
-      <label>Email <input name="email" type="email" required /></label>
-      <label>Phone <input name="phone" type="tel" required /></label>
-      <label>Username <input name="handle" /></label>
-      <label>State <input name="state" required /></label>
-      <div class="dialog-actions">
-        <button type="button" class="control" (click)="addDialog.close()">Cancel</button>
-        <button type="submit" class="control primary">Add User</button>
-      </div>
-    </form>
-  </dialog>
+  <app-pagination [page]="page()" [pageSize]="pageSize()" [totalItems]="visibleUsers().length"
+    label="Users pagination" (pageChange)="page.set($event)" (pageSizeChange)="setPageSize($event)" />
+
+  <app-add-new-user #addUserDialog [existingHandles]="userHandles()" (userAdded)="addUser($event)" />
 
   <dialog #details aria-labelledby="user-details-title">
     <form method="dialog">
@@ -106,7 +96,7 @@
           <span>{{ user.email }}</span>
           <span>{{ user.phone }}</span>
           <span>{{ user.handle }}</span>
-          <span>{{ user.state }}</span>
+          <span>{{ user.state || 'Not provided' }}</span>
         </div>
       }
       <button type="submit" class="control">Close</button>

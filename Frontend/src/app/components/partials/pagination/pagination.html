@@ -1,0 +1,39 @@
+<nav [attr.aria-label]="label()">
+  <div class="summary">
+    <form (submit)="jumpToPage($event, jump)">
+      <input #jump type="number" inputmode="numeric" min="1" [max]="pageCount()" required
+        aria-label="Go to page (press Enter)" [value]="currentPage()" [disabled]="pageCount() <= 1" />
+    </form>
+    <select #size aria-label="Rows per page" (change)="changePageSize(+size.value)">
+      @for (option of sizes(); track option) {
+        <option [value]="option" [selected]="option === pageSize()">{{ option }}</option>
+      }
+    </select>
+    <span role="status">
+      @if (totalItems() > 0) {
+        Showing {{ firstItem() | number }} to {{ lastItem() | number }} of {{ totalItems() | number }} entries
+      } @else {
+        No entries
+      }
+    </span>
+  </div>
+
+  <div class="pages">
+    <button type="button" [disabled]="currentPage() === 1" (click)="goToPage(currentPage() - 1)">
+      Previous
+    </button>
+    @for (link of pageLinks(); track link) {
+      @if (link === 'start-gap' || link === 'end-gap') {
+        <span class="gap" aria-hidden="true">&hellip;</span>
+      } @else {
+        <button type="button" [attr.aria-label]="'Page ' + link"
+          [attr.aria-current]="link === currentPage() ? 'page' : null" (click)="goToPage(link)">
+          {{ link }}
+        </button>
+      }
+    }
+    <button type="button" [disabled]="currentPage() >= pageCount()" (click)="goToPage(currentPage() + 1)">
+      Next
+    </button>
+  </div>
+</nav>
