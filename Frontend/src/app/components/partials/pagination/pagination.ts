@@ -11,6 +11,7 @@ export class Pagination {
   readonly page = input(1);
   readonly pageSize = input(10);
   readonly totalItems = input(0);
+  readonly unfilteredTotal = input(0);
   readonly pageSizeOptions = input<readonly number[]>([10, 25, 50, 100]);
   readonly label = input('Table pagination');
 

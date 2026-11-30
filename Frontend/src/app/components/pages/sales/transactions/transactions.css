@@ -1,0 +1,63 @@
+:host {
+  display: block;
+}
+
+button, input {
+  font: inherit;
+}
+
+.transaction-heading,
+.transaction-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.transaction-heading {
+  justify-content: space-between;
+  margin: 32px 0 16px;
+}
+
+.transaction-heading h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 500;
+}
+
+.transaction-toolbar .export {
+  min-height: 44px;
+  padding-inline: 18px;
+  font-size: inherit;
+}
+
+.payment-table { min-width: 1240px; }
+.payment-table th:first-child { width: 5%; }
+.payment-table th:nth-child(2) { width: 24%; }
+.payment-table th:nth-child(4) { width: 19%; }
+.payment-table th:nth-child(6) { width: 11%; }
+.payment-table th:nth-child(7) { width: 10%; }
+
+.payment-table th button {
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  text-transform: inherit;
+  font-weight: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.payment-table th button span { color: #888; }
+.payment-table .status { white-space: nowrap; }
+.payment-table .pending { background: #f7e9be; color: #70530a; }
+
+.transaction-dialog {
+  width: min(440px, calc(100vw - 48px));
+  padding: 20px;
+  border: 1px solid #e7e7e7;
+  border-radius: 11px;
+}
+
+.transaction-dialog::backdrop { background: rgb(0 0 0 / 30%); }

@@ -15,6 +15,9 @@
       } @else {
         No entries
       }
+      @if (unfilteredTotal() > totalItems()) {
+        (filtered from {{ unfilteredTotal() | number }} total entries)
+      }
     </span>
   </div>
 

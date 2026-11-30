@@ -1,0 +1,14 @@
+<h2 id="transaction-details-title">Transaction details</h2>
+@if (transaction(); as row) {
+  <dl>
+    <dt>Customer</dt><dd>{{ row.customer.name }}</dd>
+    <dt>Status</dt><dd>{{ row.status }}</dd>
+    <dt>Payment ID</dt><dd>{{ row.paymentId }}</dd>
+    <dt>Transfer ID</dt><dd>{{ row.transferId }}</dd>
+    <dt>Transfer amount</dt><dd>{{ row.transferAmount | currency:'INR' }}</dd>
+    <dt>Amount</dt><dd>{{ row.amount | currency:'INR' }}</dd>
+    <dt>Item</dt><dd>{{ row.item }}</dd>
+    <dt>Date &amp; time</dt><dd>{{ row.date | date:"dd-MM-yyyy 'at' hh:mm a":'+0530' }}</dd>
+    <dt>Invoice No.</dt><dd>{{ row.invoiceNumber }}</dd>
+  </dl>
+}

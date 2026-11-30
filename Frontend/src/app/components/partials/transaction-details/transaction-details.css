@@ -1,0 +1,4 @@
+h2 { margin: 0; font-size: 1.25rem; }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.5rem 1rem; }
+dt { font-weight: 600; }
+dd { margin: 0; overflow-wrap: anywhere; }

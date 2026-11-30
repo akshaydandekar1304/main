@@ -1,6 +1,7 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, computed, linkedSignal, signal } from '@angular/core';
 import { actionIcons } from '../../../shared/action-icons';
+import { Transactions } from './transactions/transactions';
 import type { UserRow } from '../../../shared/interfaces/UserRow';
 import { Filter } from '../../partials/filter/filter';
 import { Pagination } from '../../partials/pagination/pagination';
@@ -22,9 +23,9 @@ const sampleSales: Sale[] = [
 ];
 
 @Component({
-  imports: [CurrencyPipe, DatePipe, Filter, Pagination, Search],
+  imports: [CurrencyPipe, DatePipe, Filter, Pagination, Search, Transactions],
   selector: 'app-sales',
-  styleUrl: './sales.css',
+  styleUrls: ['./sales-table.css', './sales.css'],
   templateUrl: './sales.html',
 })
 export class Sales {
@@ -61,6 +62,14 @@ export class Sales {
     const start = (this.page() - 1) * size;
     return this.visibleSales().slice(start, start + size);
   });
+
+  selectView(view: SaleView): void {
+    if (view === this.view()) return;
+    this.view.set(view);
+    this.matchesSearch.set(() => true);
+    this.matchesFilters.set(() => true);
+    this.page.set(1);
+  }
 
   setPageSize(size: number): void {
     this.pageSize.set(size);

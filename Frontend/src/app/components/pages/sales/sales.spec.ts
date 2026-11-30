@@ -41,4 +41,26 @@ describe('Sales', () => {
     expect(component.page()).toBe(1);
     expect(rows()).toHaveLength(3);
   });
+
+  it('should show payment records in Transactions and restore the Sales table when switching back', () => {
+    const page = fixture.nativeElement as HTMLElement;
+    const tabs = page.querySelectorAll<HTMLButtonElement>('.sales-views button');
+
+    tabs[1].click();
+    fixture.detectChanges();
+    const table = page.querySelector('app-transactions table')!;
+    expect(table.querySelectorAll('th')).toHaveLength(9);
+    expect(table.textContent).toContain('pay_demo_7391');
+    expect(table.textContent).toContain('Captured');
+    expect(table.textContent).not.toContain('MEGA TEST SERIES');
+    expect(page.querySelector('app-pagination nav')?.getAttribute('aria-label')).toBe('Transactions pagination');
+
+    table.querySelector<HTMLButtonElement>('th button')!.click();
+    fixture.detectChanges();
+    expect(table.querySelector('tbody td')?.textContent?.trim()).toBe('7386');
+
+    tabs[0].click();
+    fixture.detectChanges();
+    expect(page.querySelector('table')?.textContent).toContain('MEGA TEST SERIES');
+  });
 });

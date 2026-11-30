@@ -1,0 +1,91 @@
+<header class="transaction-heading">
+  <h1 id="transactions-title">Transactions</h1>
+  <div class="transaction-toolbar">
+    <app-search (searchChange)="matchesSearch.set($event); page.set(1)" />
+    <app-filter [users]="customers" [salesMode]="true" (filterChange)="matchesFilters.set($event); page.set(1)" />
+    <button type="button" class="outline export" (click)="exportTransactions()">
+      <span aria-hidden="true">⇧</span> Export
+    </button>
+  </div>
+</header>
+
+<div class="table-wrap panel" tabindex="0" role="region" aria-labelledby="transactions-title">
+  <table class="payment-table" aria-labelledby="transactions-title">
+    <thead>
+      <tr>
+        <th scope="col" [attr.aria-sort]="sortDirection('id')">
+          <button type="button" (click)="sortBy('id')">S. No. <span aria-hidden="true">↕</span></button>
+        </th>
+        <th scope="col">User Details</th>
+        <th scope="col">Status</th>
+        <th scope="col">Payment ID</th>
+        <th scope="col">Amount</th>
+        <th scope="col">Item</th>
+        <th scope="col" [attr.aria-sort]="sortDirection('date')">
+          <button type="button" (click)="sortBy('date')">Date &amp; Time <span aria-hidden="true">↕</span></button>
+        </th>
+        <th scope="col">Invoice No.</th>
+        <th scope="col">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of rows(); track row.id) {
+        <tr>
+          <td>{{ row.id }}</td>
+          <td>
+            <div class="customer">
+              <span class="avatar" aria-hidden="true">{{ row.customer.name.charAt(0) }}</span>
+              <div class="customer-details">
+                <strong>{{ row.customer.name }}</strong>
+                <span>{{ row.customer.email }}</span>
+                <span>{{ row.customer.phone }}</span>
+                <span>{{ row.customer.handle }}</span>
+                <span>#{{ row.customer.id }}</span>
+              </div>
+            </div>
+          </td>
+          <td><span class="status" [class.pending]="row.status === 'Pending'" [class.expired]="row.status === 'Failed'">{{ row.status }}</span></td>
+          <td>
+            <div class="sale-info">
+              <strong>{{ row.paymentId }}</strong>
+              <span>{{ row.transferId }} ({{ row.transferAmount | currency:'INR':'symbol':'1.2-2' }})</span>
+            </div>
+          </td>
+          <td>{{ row.amount | currency:'INR':'symbol':'1.0-2' }}</td>
+          <td>
+            <div class="sale-info">
+              <div><strong>Item Type:</strong> {{ row.itemType }}</div>
+              <div><strong>Item:</strong> {{ row.item }}</div>
+            </div>
+          </td>
+          <td><time [attr.datetime]="row.date">{{ row.date | date:"dd-MM-yyyy 'at' hh:mm a":'+0530' }}</time></td>
+          <td>{{ row.invoiceNumber }}</td>
+          <td>
+            <button type="button" class="outline actions-trigger" [attr.popovertarget]="'payment-actions-' + row.id"
+              [attr.aria-label]="'Actions for transaction ' + row.id">
+              Actions <span class="chevron" aria-hidden="true"></span>
+            </button>
+            <div #actions class="actions-menu panel" popover [id]="'payment-actions-' + row.id">
+              <button type="button" class="sale-action" (click)="actions.hidePopover(); selected.set(row); details.showModal()">
+                View Details
+              </button>
+            </div>
+          </td>
+        </tr>
+      } @empty {
+        <tr><td class="empty" colspan="9">No transactions match your search or filters.</td></tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+<app-pagination [page]="page()" [pageSize]="pageSize()" [totalItems]="filtered().length"
+  [unfilteredTotal]="total" label="Transactions pagination"
+  (pageChange)="page.set($event)" (pageSizeChange)="pageSize.set($event); page.set(1)" />
+
+<dialog #details class="transaction-dialog" aria-labelledby="transaction-details-title" (close)="selected.set(null)">
+  <app-transaction-details [transaction]="selected()" />
+  <form method="dialog">
+    <button type="submit" class="outline">Close</button>
+  </form>
+</dialog>
