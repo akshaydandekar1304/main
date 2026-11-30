@@ -52,6 +52,9 @@
               @if (item.label === 'Reports' && (child === 'Users' || child === 'Sales')) {
                 <a class="subnav-item" [routerLink]="['/reports', child.toLowerCase()]" routerLinkActive="active"
                   ariaCurrentWhenActive="page">{{ child }}</a>
+              } @else if (item.label === 'Marketing' && child === 'Coupons') {
+                <a class="subnav-item" routerLink="/marketing/coupons" routerLinkActive="active"
+                  ariaCurrentWhenActive="page">Coupons</a>
               } @else if (item.label === 'Offerings' && child === 'Courses') {
                 <a class="subnav-item" routerLink="/courses" routerLinkActive="active"
                   ariaCurrentWhenActive="page">Courses</a>

@@ -9,6 +9,7 @@ import { Component, computed, input, output } from '@angular/core';
 })
 export class Pagination {
   readonly page = input(1);
+  readonly showPageJump = input(true);
   readonly pageSize = input(10);
   readonly totalItems = input(0);
   readonly unfilteredTotal = input(0);

@@ -45,7 +45,7 @@ export class ExplorerPanel {
       label: 'Marketing',
       icon: '',
       iconSrc: '/icons/marketing.svg',
-      children: ['Campaigns', 'Announcements'],
+      children: ['Coupons', 'Campaigns', 'Announcements'],
     },
     {
       label: 'Support',
@@ -92,6 +92,7 @@ export class ExplorerPanel {
     })) {
       return label === 'Reports';
     }
+    if (this.router.url.startsWith('/marketing/')) return label === 'Marketing';
     return this.activeItem === label;
   }
 

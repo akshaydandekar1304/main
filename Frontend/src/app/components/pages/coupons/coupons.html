@@ -1,0 +1,201 @@
+<main class="coupons-page">
+  <header>
+    <h1 id="coupons-title">Coupons</h1>
+    <div class="toolbar">
+      <label class="search">
+        <span class="search-icon" aria-hidden="true"></span>
+        <input type="search" placeholder="Search" aria-label="Search coupons" #search
+          (input)="query.set(search.value); page.set(1)" />
+      </label>
+      <button class="outline control" type="button" popovertarget="coupon-filters"><img src="/icons/Filter.svg" alt="" /> Filters</button>
+      <div class="panel popup" id="coupon-filters" popover>
+        <label>Status
+          <select #filter [value]="status()" (change)="status.set(filter.value); page.set(1)">
+            <option value="">All statuses</option>
+            <option>Active</option>
+            <option>Expired</option>
+            <option>Disabled</option>
+          </select>
+        </label>
+      </div>
+      <button class="add" type="button" aria-label="Add coupon" (click)="openEditor(null, couponForm, editor)">+</button>
+      <button class="outline control" type="button" aria-label="More coupon options" popovertarget="coupon-options">⋮</button>
+      <div class="panel popup" id="coupon-options" #options popover>
+        <button class="outline" type="button" (click)="search.value = ''; query.set(''); status.set(''); page.set(1); options.hidePopover()">
+          Clear search and filters
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="table-wrap panel" role="region" aria-labelledby="coupons-title" tabindex="0">
+    <table aria-labelledby="coupons-title">
+      <thead>
+        <tr>
+          <th scope="col" [attr.aria-sort]="sortDirection('id')"><button (click)="sortBy('id')">S. No. <span aria-hidden="true">↕</span></button></th>
+          <th scope="col" [attr.aria-sort]="sortDirection('emails')"><button (click)="sortBy('emails')">User Email(s) <span aria-hidden="true">↕</span></button></th>
+          <th scope="col">Discount</th>
+          <th scope="col">Product(s)</th>
+          <th scope="col" [attr.aria-sort]="sortDirection('code')"><button (click)="sortBy('code')">Coupon Code <span aria-hidden="true">↕</span></button></th>
+          <th scope="col">Affiliate Link</th>
+          <th scope="col" [attr.aria-sort]="sortDirection('expires')"><button (click)="sortBy('expires')">Expires On <span aria-hidden="true">↕</span></button></th>
+          <th scope="col">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows(); track row.id) {
+          <tr>
+            <td>{{ row.id }}</td>
+            <td>{{ row.emails || 'All' }}</td>
+            <td class="discount">{{ row.kind === 'percent' ? row.discount + '%' : '₹' + row.discount + '/–' }}</td>
+            <td>
+              @if (row.products.length > 48) {
+                <details>
+                  <summary><span>{{ row.products.slice(0, 48) }}… </span>Read More</summary>
+                  {{ row.products }}
+                </details>
+              } @else {
+                {{ row.products }}
+              }
+            </td>
+            <td>
+              <div class="code">{{ row.code }}</div>
+              <span class="badge" [class.expired]="couponStatus(row) === 'Expired'" [class.disabled]="couponStatus(row) === 'Disabled'">{{ couponStatus(row) }}</span>
+            </td>
+            <td>
+              <button class="link" type="button" [attr.aria-label]="'Affiliate link for ' + row.code"
+                (click)="affiliate.set(row); affiliateDialog.showModal()"><span aria-hidden="true">&#128279;&#65038;</span></button>
+            </td>
+            <td>
+              <time [attr.datetime]="row.expires + '+05:30'">
+                {{ (row.expires + '+05:30') | date:'dd/MM/yyyy':'+0530' }}<br />
+                {{ (row.expires + '+05:30') | date:'HH:mm:ss':'+0530' }}
+              </time>
+              @if (row.showCountdown && couponStatus(row) === 'Active') {
+                <span class="countdown" aria-label="Time remaining until expiry">{{ countdown(row) }}</span>
+              }
+            </td>
+            <td>
+              <app-action-menu #actions [menuId]="'coupon-actions-' + row.id" [label]="'Actions for ' + row.code">
+                <label class="sale-action">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="actionIcons.info" /></svg>
+                  Enabled
+                  <input #enabled class="sale-switch" type="checkbox" role="switch"
+                    [checked]="row.enabled !== false" (change)="setEnabled(row, enabled.checked)" />
+                </label>
+                <button class="sale-action" type="button" (click)="actions.close(); openEditor(row, couponForm, editor)">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="actionIcons.edit" /></svg>
+                  Edit
+                </button>
+                <button class="sale-action" type="button" (click)="actions.close(); openEditor(row, couponForm, editor, true)">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="actionIcons.copy" /></svg>
+                  Copy
+                </button>
+                <button class="sale-action" type="button" (click)="actions.close(); openUserEditor(row, emails, userEditor)">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="actionIcons.edit" /></svg>
+                  Edit User
+                </button>
+                <div class="delete-action">
+                  <button class="sale-action" type="button" (click)="actions.close(); actionTarget.set(row); deleteDialog.showModal()">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="actionIcons.delete" /></svg>
+                    Delete
+                  </button>
+                </div>
+              </app-action-menu>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td class="empty" colspan="8">No coupons match your search or filters.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <app-pagination [page]="page()" [pageSize]="pageSize()" [totalItems]="filtered().length"
+    [unfilteredTotal]="coupons().length" [showPageJump]="false" label="Coupons pagination"
+    (pageChange)="page.set($event)" (pageSizeChange)="pageSize.set($event); page.set(1)" />
+
+  <dialog #editor class="coupon-editor" aria-labelledby="coupon-editor-title"
+    (click)="closeEditorBackdrop($event, editor)">
+    <header class="editor-header">
+      <h2 id="coupon-editor-title">{{ editing() ? 'Update Coupon' : 'Add Coupon' }}</h2>
+      <button type="button" class="editor-close" aria-label="Close coupon editor" (click)="editor.close()">&times;</button>
+    </header>
+    <form #couponForm (submit)="save($event, couponForm, editor)">
+      <div class="editor-section">
+        <label>
+          <span>Coupon Code<span class="required" aria-hidden="true">*</span></span>
+          <input name="code" required />
+        </label>
+        <label>
+          <span>Discount Type<span class="required" aria-hidden="true">*</span></span>
+          <select #kind name="kind" required (change)="discountType.set(kind.value === 'fixed' ? 'fixed' : 'percent')">
+            <option value="percent">Discount Percentage</option>
+            <option value="fixed">Fixed Amount</option>
+          </select>
+        </label>
+        <label>
+          {{ discountType() === 'percent' ? 'Discount Percentage (%)' : 'Discount Amount (₹)' }}
+          <input name="discount" type="number" required min="0.01" step="0.01"
+            [attr.max]="discountType() === 'percent' ? 100 : null" />
+        </label>
+      </div>
+      <div class="editor-section">
+        <label>Expiry Date <input name="expires" type="datetime-local" required step="1" aria-label="Expiry Date (IST)" /></label>
+        <div>
+          <label class="countdown-toggle">
+            Show Countdown Timer
+            <input class="sale-switch" name="showCountdown" type="checkbox" role="switch" aria-describedby="coupon-countdown-help" />
+          </label>
+          <p class="editor-help" id="coupon-countdown-help">Enable to display a live countdown before the coupon expires.</p>
+        </div>
+        <details #advanced class="advanced-settings">
+          <summary>Advanced Settings</summary>
+          <div class="advanced-fields">
+            <label>User emails <input name="emails" type="email" multiple placeholder="All users" (invalid)="advanced.open = true" /></label>
+            <label>Products <textarea name="products" required rows="2" (invalid)="advanced.open = true"></textarea></label>
+            <label>Affiliate URL <input name="affiliateUrl" type="url" (invalid)="advanced.open = true" /></label>
+          </div>
+        </details>
+        @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+      </div>
+      <footer class="editor-footer">
+        <button type="submit">{{ editing() ? 'Save changes' : 'Save coupon' }}</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog #userEditor aria-labelledby="coupon-user-title">
+    <form (submit)="saveUsers($event, emails.value, userEditor)">
+      <h2 id="coupon-user-title">Edit User</h2>
+      <label>User emails <input #emails type="email" multiple placeholder="All users" /></label>
+      <div class="dialog-actions">
+        <button class="outline" type="button" (click)="userEditor.close()">Cancel</button>
+        <button class="outline" type="submit">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog #deleteDialog aria-labelledby="coupon-delete-title">
+    <form method="dialog">
+      <h2 id="coupon-delete-title">Delete Coupon</h2>
+      <p>Delete {{ actionTarget()?.code }}?</p>
+      <div class="dialog-actions">
+        <button class="outline" type="submit" autofocus>Cancel</button>
+        <button class="outline danger" type="button" (click)="deleteCoupon(deleteDialog)">Delete</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog #affiliateDialog aria-labelledby="affiliate-title">
+    <form method="dialog">
+      <h2 id="affiliate-title">Affiliate Link</h2>
+      @if (affiliate()?.affiliateUrl; as url) {
+        <a [href]="url" target="_blank" rel="noopener noreferrer">{{ url }}</a>
+      } @else {
+        <p>No affiliate link configured for this coupon.</p>
+      }
+      <button class="outline" type="submit">Close</button>
+    </form>
+  </dialog>
+</main>
