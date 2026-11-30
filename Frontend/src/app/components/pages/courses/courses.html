@@ -1,0 +1,51 @@
+<main>
+  <h1>Courses</h1>
+  <div class="actions">
+    <button type="button" [disabled]="pending()" (click)="load()">All courses</button>
+    @if (auth.user()?.role === 'educator') {
+      <button type="button" [disabled]="pending()" (click)="load(true)">My courses</button>
+      <button type="button" [disabled]="pending()" (click)="creating.set(!creating())">{{ creating() ? 'Cancel' : 'Create course' }}</button>
+    } @else if (!auth.user()) {
+      <a routerLink="/account">Sign in</a>
+    }
+  </div>
+
+  @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+  @if (pending()) { <p role="status">Loading…</p> }
+
+  @if (creating() && auth.user()?.role === 'educator') {
+    <form #courseForm (submit)="create($event, courseForm)">
+      <h2>Create course</h2>
+      <label>Title <input name="title" required minlength="3" maxlength="200" /></label>
+      <label>Description <textarea name="description" rows="3"></textarea></label>
+      <label>Type <select #type (change)="paid.set(type.value === 'paid')">
+        <option value="free" [selected]="!paid()">Free</option>
+        <option value="paid" [selected]="paid()">Paid</option>
+      </select></label>
+      @if (paid()) {
+        <label>Price <input name="price" type="number" min="0.01" step="0.01" required /></label>
+      }
+      <button type="submit" [disabled]="pending()">Save course</button>
+    </form>
+  }
+
+  @if (selected(); as course) {
+    <section aria-label="Course details">
+      <h2>{{ course.title }}</h2>
+      <p>{{ course.course_type === 'free' ? 'Free' : (course.price | currency:'INR') }}</p>
+      @if (course.description) { <p>{{ course.description }}</p> }
+      <button type="button" (click)="selected.set(null)">Close details</button>
+    </section>
+  }
+
+  <h2>{{ mine() ? 'My courses' : 'All courses' }}</h2>
+  @for (course of courses(); track course.id) {
+    <section class="course">
+      <h3>{{ course.title }}</h3>
+      <span>{{ course.course_type === 'free' ? 'Free' : (course.price | currency:'INR') }}</span>
+      <button type="button" [disabled]="pending()" (click)="view(course.id)">View details</button>
+    </section>
+  } @empty {
+    @if (!pending() && !error()) { <p>No courses found.</p> }
+  }
+</main>

@@ -1,12 +1,16 @@
-import { Component, HostListener, input, output } from '@angular/core';
+import { Component, HostListener, inject, input, output } from '@angular/core';
+
+import { RouterLink } from '@angular/router';
+import { Auth } from '../../../services/auth';
 
 @Component({
-  imports: [],
+  imports: [RouterLink],
   selector: 'app-header',
   styleUrl: './header.css',
   templateUrl: './header.html',
 })
 export class Header {
+  protected readonly auth = inject(Auth);
   readonly explorerOpen = input(false);
   readonly explorerToggle = output<void>();
 

@@ -1,0 +1,32 @@
+<main>
+  <h1>Account</h1>
+  @if (auth.user(); as user) {
+    <section>
+      <h2>{{ user.name }}</h2>
+      <p>{{ user.email }}</p>
+      <p>Role: {{ user.role }}</p>
+      <button type="button" (click)="auth.logout()">Sign out</button>
+    </section>
+  } @else {
+    <form #accountForm (submit)="submit($event, accountForm)">
+      <h2>{{ registering() ? 'Create an account' : 'Sign in' }}</h2>
+      @if (registering()) {
+        <label>Name <input name="name" required minlength="2" maxlength="100" autocomplete="name" /></label>
+        <label>Role <select name="role"><option value="student">Student</option><option value="educator">Educator</option></select></label>
+      }
+      <label>Email <input name="email" type="email" required autocomplete="email" /></label>
+      <label>Password
+        <input name="password" type="password" required [attr.minlength]="registering() ? 8 : null"
+          [attr.maxlength]="registering() ? 128 : null" [autocomplete]="registering() ? 'new-password' : 'current-password'" />
+      </label>
+      @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+      @if (notice()) { <p role="status">{{ notice() }}</p> }
+      <div class="actions">
+        <button type="submit" [disabled]="pending()">{{ registering() ? 'Register' : 'Sign in' }}</button>
+        <button type="button" [disabled]="pending()" (click)="switchMode()">
+          {{ registering() ? 'Back to sign in' : 'Create an account' }}
+        </button>
+      </div>
+    </form>
+  }
+</main>

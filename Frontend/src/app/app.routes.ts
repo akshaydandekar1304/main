@@ -5,6 +5,8 @@ import { Sales } from './components/pages/sales/sales';
 
 export const routes: Routes = [
   { path: '', component: Dashboard },
+  { path: 'account', loadComponent: () => import('./components/pages/account/account').then(module => module.Account) },
+  { path: 'courses', loadComponent: () => import('./components/pages/courses/courses').then(module => module.Courses) },
   { path: 'reports/users', component: Users },
   { path: 'reports/sales', component: Sales },
 ];
