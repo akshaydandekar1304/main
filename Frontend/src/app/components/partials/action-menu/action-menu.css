@@ -1,0 +1,53 @@
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 0 12px;
+  color: #626e78;
+  background: #fff;
+  border: 1px solid #d8d8d8;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.trigger:hover,
+.trigger:has(+ .actions:popover-open) {
+  color: #202020;
+  background: #f3f3f3;
+}
+
+.chevron {
+  width: 7px;
+  height: 7px;
+  margin: 0 2px 3px;
+  border-right: 1.5px solid;
+  border-bottom: 1.5px solid;
+  transform: rotate(45deg);
+}
+
+.actions {
+  box-sizing: border-box;
+  width: min(250px, calc(100vw - 24px));
+  max-height: min(455px, 55vh);
+  overflow: auto;
+  padding: var(--action-menu-padding, 8px 0);
+  color: inherit;
+  background: #fff;
+  border: 1px solid #dedede;
+  border-radius: 11px;
+  box-shadow: 0 3px 12px rgb(0 0 0 / 12%);
+}
+
+@supports (position-area: block-end) {
+  .actions {
+    position-area: block-end span-inline-start;
+    position-try-fallbacks: flip-block;
+    inset: auto;
+    margin: 4px 0;
+    justify-self: end;
+  }
+}

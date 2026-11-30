@@ -1,3 +1,4 @@
+import { ActionMenu } from '../../partials/action-menu/action-menu';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, computed, linkedSignal, signal } from '@angular/core';
 import { actionIcons } from '../../../shared/action-icons';
@@ -23,7 +24,7 @@ const sampleSales: Sale[] = [
 ];
 
 @Component({
-  imports: [CurrencyPipe, DatePipe, Filter, Pagination, Search, Transactions],
+  imports: [ActionMenu, CurrencyPipe, DatePipe, Filter, Pagination, Search, Transactions],
   selector: 'app-sales',
   styleUrls: ['./sales-table.css', './sales.css'],
   templateUrl: './sales.html',

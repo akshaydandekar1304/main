@@ -1,0 +1,7 @@
+<button type="button" class="trigger" [attr.popovertarget]="menuId()" [attr.aria-label]="label()">
+  Actions <span class="chevron" aria-hidden="true"></span>
+</button>
+<div #menu class="actions" popover [id]="menuId()" role="group" [attr.aria-label]="label()"
+  (toggle)="opened.set(menu.matches(':popover-open'))">
+  <ng-content />
+</div>

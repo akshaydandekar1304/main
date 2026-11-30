@@ -114,26 +114,6 @@ tbody tr:last-child td {
   background: #f5f5f5;
 }
 
-.chevron {
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  margin: 0 2px 3px;
-  border-right: 1.5px solid;
-  border-bottom: 1.5px solid;
-  transform: rotate(45deg);
-}
-
-.actions-menu {
-  width: min(240px, calc(100vw - 24px));
-  padding: 8px 0;
-}
-
-.actions-trigger:has(+ .actions-menu:popover-open) {
-  color: #202020;
-  background: #f3f3f3;
-}
-
 .sale-action {
   display: flex;
   align-items: center;
@@ -188,16 +168,6 @@ tbody tr:last-child td {
 .sale-switch:checked {
   justify-content: flex-end;
   background: #202020;
-}
-
-@supports (position-area: block-end) {
-  .actions-menu {
-    position-area: block-end span-inline-start;
-    position-try-fallbacks: flip-block;
-    justify-self: end;
-    inset: auto;
-    margin: 4px 0;
-  }
 }
 
 .empty {

@@ -1,5 +1,7 @@
+import { ActionMenu } from '../../../partials/action-menu/action-menu';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, computed, signal } from '@angular/core';
+import { actionIcons } from '../../../../shared/action-icons';
 import type { UserPredicate } from '../../../../shared/custom-types/UserPredicate';
 import type { Transaction } from '../../../../shared/interfaces/Transaction';
 import type { UserRow } from '../../../../shared/interfaces/UserRow';
@@ -28,12 +30,13 @@ const transactions: Transaction[] = [
 }));
 
 @Component({
-  imports: [CurrencyPipe, DatePipe, Filter, Pagination, Search, TransactionDetails],
+  imports: [ActionMenu, CurrencyPipe, DatePipe, Filter, Pagination, Search, TransactionDetails],
   selector: 'app-transactions',
   styleUrls: ['../sales-table.css', './transactions.css'],
   templateUrl: './transactions.html',
 })
 export class Transactions {
+  protected readonly actionIcons = actionIcons;
   protected readonly customers = customers;
   protected readonly total = transactions.length;
   protected readonly matchesSearch = signal<UserPredicate>(() => true);

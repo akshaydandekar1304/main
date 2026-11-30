@@ -1,3 +1,4 @@
+import { ActionMenu } from '../../partials/action-menu/action-menu';
 import { DatePipe } from '@angular/common';
 import { Component, computed, linkedSignal, signal } from '@angular/core';
 import type { SortField } from '../../../shared/custom-types/SortField';
@@ -22,7 +23,7 @@ const sampleUsers: UserRow[] = [
 ];
 
 @Component({
-  imports: [AddNewUser, DatePipe, Filter, Pagination, Search],
+  imports: [ActionMenu, AddNewUser, DatePipe, Filter, Pagination, Search],
   selector: 'app-users',
   styleUrl: './users.css',
   templateUrl: './users.html',

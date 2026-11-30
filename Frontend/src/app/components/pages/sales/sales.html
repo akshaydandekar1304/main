@@ -65,13 +65,8 @@
                 </div>
               </td>
               <td>
-                <button class="outline actions-trigger" type="button" [attr.popovertarget]="'sale-actions-' + sale.transactionId"
-                  [attr.aria-label]="'Actions for ' + sale.transactionId">
-                  Actions <span class="chevron" aria-hidden="true"></span>
-                </button>
-                <div #actions class="actions-menu panel" popover [id]="'sale-actions-' + sale.transactionId"
-                  role="group" [attr.aria-label]="'Actions for ' + sale.transactionId">
-                  <button type="button" class="sale-action" (click)="actions.hidePopover(); selectedSale.set(sale); details.showModal()">
+                <app-action-menu #actions [menuId]="'sale-actions-' + sale.transactionId" [label]="'Actions for ' + sale.transactionId">
+                  <button type="button" class="sale-action" (click)="actions.close(); selectedSale.set(sale); details.showModal()">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="actionIcons.view" /></svg>
                     View Details
                   </button>
@@ -85,7 +80,7 @@
                     </label>
                   }
                   <button type="button" class="sale-action"
-                    (click)="actions.hidePopover(); openSaleForm(saleForm, addDialog, sale)">
+                    (click)="actions.close(); openSaleForm(saleForm, addDialog, sale)">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="actionIcons.edit" /></svg>
                     Edit Sale
                   </button>
@@ -93,7 +88,7 @@
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="actionIcons.chat" /></svg>
                     Chat with User
                   </button>
-                </div>
+                </app-action-menu>
               </td>
             </tr>
           } @empty {

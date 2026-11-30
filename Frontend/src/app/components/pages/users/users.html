@@ -46,12 +46,7 @@
             <td><strong>State:</strong> {{ user.state || 'Not provided' }}</td>
             <td><time [attr.datetime]="user.joined">{{ user.joined | date:'hh:mm a, d MMM yyyy':'+0530' }}</time></td>
             <td>
-              <button class="control row-action" type="button" [attr.popovertarget]="'user-actions-' + user.id"
-                [attr.aria-label]="'Actions for ' + user.name">
-                Actions <span class="chevron" aria-hidden="true"></span>
-              </button>
-              <div #rowMenu class="row-menu" popover [id]="'user-actions-' + user.id"
-                role="group" [attr.aria-label]="'Actions for ' + user.name">
+              <app-action-menu #rowMenu [menuId]="'user-actions-' + user.id" [label]="'Actions for ' + user.name">
                 @for (group of actionGroups; track $index) {
                   <div class="action-group">
                     @for (item of group; track item.label) {
@@ -65,7 +60,7 @@
                         </label>
                       } @else {
                         <button class="menu-action" type="button" [disabled]="item.action !== 'details'"
-                          (click)="rowMenu.hidePopover(); selectedUser.set(user); details.showModal()">
+                          (click)="rowMenu.close(); selectedUser.set(user); details.showModal()">
                           <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="actionIcons[item.icon]" /></svg>
                           {{ item.label }}
                         </button>
@@ -73,7 +68,7 @@
                     }
                   </div>
                 }
-              </div>
+              </app-action-menu>
             </td>
           </tr>
         } @empty {

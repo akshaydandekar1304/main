@@ -156,22 +156,6 @@ time {
   white-space: nowrap;
 }
 
-.row-action {
-  min-height: 34px;
-  padding: 0 12px;
-  font-size: 14px;
-}
-
-.chevron {
-  width: 7px;
-  height: 7px;
-  margin: 0 2px 3px;
-  border-right: 1.5px solid;
-  border-bottom: 1.5px solid;
-  transform: rotate(45deg);
-}
-
-.row-menu,
 dialog {
   padding: 12px;
   color: inherit;
@@ -181,25 +165,12 @@ dialog {
   box-shadow: 0 3px 12px rgb(0 0 0 / 12%);
 }
 
-@supports (position-area: block-end) {
-  .row-menu {
-    position-area: block-end span-inline-start;
-    position-try-fallbacks: flip-block;
-    inset: auto;
-    margin: 4px 0 0;
-    justify-self: end;
-  }
+app-action-menu {
+  --action-menu-padding: 0;
 }
 
-tr:has(.row-menu:popover-open) {
+tr:has(app-action-menu.is-open) {
   background: #f3f3f3;
-}
-
-.row-menu {
-  width: min(240px, calc(100vw - 24px));
-  max-height: min(455px, 55vh);
-  overflow-y: auto;
-  padding: 0;
 }
 
 .action-group {
