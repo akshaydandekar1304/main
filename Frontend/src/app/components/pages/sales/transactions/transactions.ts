@@ -27,6 +27,7 @@ const transactions: Transaction[] = [
   ...record, id: 7391 - index, customer: customers[index], status: 'Captured',
   paymentId: `pay_demo_${7391 - index}`, transferId: `trf_demo_${7391 - index}`,
   itemType: 'Batches', invoiceNumber: String(5580 - index),
+  paymentMethod: 'upi', paymentSource: 'ANDROID', razorpayEmail: customers[index].email,
 }));
 
 @Component({
@@ -44,7 +45,6 @@ export class Transactions {
   protected readonly sort = signal<{ field: 'id' | 'date'; ascending: boolean }>({ field: 'id', ascending: false });
   protected readonly page = signal(1);
   protected readonly pageSize = signal(10);
-  protected readonly selected = signal<Transaction | null>(null);
 
   protected readonly filtered = computed(() => {
     const search = this.matchesSearch();

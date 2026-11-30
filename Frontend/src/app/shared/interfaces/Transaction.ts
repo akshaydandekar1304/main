@@ -12,4 +12,12 @@ export interface Transaction {
   item: string;
   date: string;
   invoiceNumber: string;
+  paymentMethod?: string;
+  razorpayEmail?: string;
+  razorpayPhone?: string;
+  paymentSource?: string;
+  refundedAt?: string;
+  cgst?: number;
+  sgst?: number;
+  igst?: number;
 }

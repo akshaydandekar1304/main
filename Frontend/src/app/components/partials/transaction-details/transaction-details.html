@@ -1,14 +1,40 @@
-<h2 id="transaction-details-title">Transaction details</h2>
-@if (transaction(); as row) {
-  <dl>
-    <dt>Customer</dt><dd>{{ row.customer.name }}</dd>
-    <dt>Status</dt><dd>{{ row.status }}</dd>
-    <dt>Payment ID</dt><dd>{{ row.paymentId }}</dd>
-    <dt>Transfer ID</dt><dd>{{ row.transferId }}</dd>
-    <dt>Transfer amount</dt><dd>{{ row.transferAmount | currency:'INR' }}</dd>
-    <dt>Amount</dt><dd>{{ row.amount | currency:'INR' }}</dd>
-    <dt>Item</dt><dd>{{ row.item }}</dd>
-    <dt>Date &amp; time</dt><dd>{{ row.date | date:"dd-MM-yyyy 'at' hh:mm a":'+0530' }}</dd>
-    <dt>Invoice No.</dt><dd>{{ row.invoiceNumber }}</dd>
-  </dl>
-}
+<dialog #drawer aria-labelledby="transaction-details-title" (close)="clearSelection()">
+  <header>
+    <h2 id="transaction-details-title">Transaction Details</h2>
+    <form method="dialog">
+      <button type="submit" aria-label="Close transaction details" autofocus>&times;</button>
+    </form>
+  </header>
+
+  @if (transaction(); as row) {
+    <div class="card">
+      <table class="details" aria-labelledby="transaction-details-title">
+        <tbody>
+          <tr><th scope="row">Name</th><td>{{ row.customer.name ?? '–' }}</td></tr>
+          <tr><th scope="row">Email</th><td>{{ row.customer.email ?? '–' }}</td></tr>
+          <tr><th scope="row">Username</th><td>{{ row.customer.handle.replace(/^@/, '') || '–' }}</td></tr>
+          <tr><th scope="row">Phone</th><td>{{ row.customer.phone ?? '–' }}</td></tr>
+          <tr><th scope="row">State</th><td>{{ row.customer.state ?? '–' }}</td></tr>
+          <tr><th scope="row">Mode Of Payment</th><td>{{ row.paymentMethod ?? '–' }}</td></tr>
+          <tr><th scope="row">Razorpay Email</th><td>{{ row.razorpayEmail ?? '–' }}</td></tr>
+          <tr><th scope="row">Razorpay Phone</th><td>{{ row.razorpayPhone ?? '–' }}</td></tr>
+          <tr><th scope="row">Payment Source</th><td>{{ row.paymentSource ?? '–' }}</td></tr>
+          <tr><th scope="row">Refund Date and Time</th><td>{{ (row.refundedAt | date:"dd-MM-yyyy 'at' hh:mm a":'+0530') ?? '–' }}</td></tr>
+          <tr><th scope="row">CGST</th><td>{{ (row.cgst | number:'1.2-2') ?? '–' }}</td></tr>
+          <tr><th scope="row">SGST</th><td>{{ (row.sgst | number:'1.2-2') ?? '–' }}</td></tr>
+          <tr><th scope="row">IGST</th><td>{{ (row.igst | number:'1.2-2') ?? '–' }}</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="transfer-details-title">Transfer Details</h3>
+    <div class="card">
+      <table class="transfer" aria-labelledby="transfer-details-title">
+        <thead><tr><th scope="col">Transfer ID</th><th scope="col">Amount</th></tr></thead>
+        <tbody>
+          <tr><td>{{ row.transferId }}</td><td>{{ row.transferAmount | currency:'INR':'symbol':'1.2-2' }}</td></tr>
+        </tbody>
+      </table>
+    </div>
+  }
+</dialog>

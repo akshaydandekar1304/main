@@ -63,4 +63,22 @@ describe('Sales', () => {
     fixture.detectChanges();
     expect(page.querySelector('table')?.textContent).toContain('MEGA TEST SERIES');
   });
+
+  it('should open transaction details for the selected payment row', () => {
+    const page = fixture.nativeElement as HTMLElement;
+    page.querySelectorAll<HTMLButtonElement>('.sales-views button')[1].click();
+    fixture.detectChanges();
+
+    const drawer = page.querySelector<HTMLDialogElement>('app-transaction-details dialog')!;
+    drawer.showModal = () => { drawer.open = true; };
+    const menu = page.querySelectorAll<HTMLElement>('app-transactions app-action-menu')[1];
+    menu.querySelector<HTMLElement>('[popover]')!.hidePopover = () => {};
+    menu.querySelector<HTMLButtonElement>('.sale-action')!.click();
+    fixture.detectChanges();
+
+    expect(drawer.open).toBe(true);
+    expect(drawer.textContent).toContain('Milan Verma');
+    expect(drawer.textContent).toContain('trf_demo_7390');
+    expect(drawer.textContent).toContain('Refund Date and Time');
+  });
 });

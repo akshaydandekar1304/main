@@ -62,7 +62,7 @@
           <td>{{ row.invoiceNumber }}</td>
           <td>
             <app-action-menu #actions [menuId]="'payment-actions-' + row.id" [label]="'Actions for transaction ' + row.id">
-              <button type="button" class="sale-action" (click)="actions.close(); selected.set(row); details.showModal()">
+              <button type="button" class="sale-action" (click)="actions.close(); details.open(row)">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="actionIcons.view" /></svg>
                 View Transaction Details
               </button>
@@ -88,9 +88,4 @@
   [unfilteredTotal]="total" label="Transactions pagination"
   (pageChange)="page.set($event)" (pageSizeChange)="pageSize.set($event); page.set(1)" />
 
-<dialog #details class="transaction-dialog" aria-labelledby="transaction-details-title" (close)="selected.set(null)">
-  <app-transaction-details [transaction]="selected()" />
-  <form method="dialog">
-    <button type="submit" class="outline">Close</button>
-  </form>
-</dialog>
+<app-transaction-details #details />

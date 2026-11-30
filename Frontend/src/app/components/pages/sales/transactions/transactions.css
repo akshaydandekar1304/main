@@ -52,12 +52,3 @@ button, input {
 .payment-table th button span { color: #888; }
 .payment-table .status { white-space: nowrap; }
 .payment-table .pending { background: #f7e9be; color: #70530a; }
-
-.transaction-dialog {
-  width: min(440px, calc(100vw - 48px));
-  padding: 20px;
-  border: 1px solid #e7e7e7;
-  border-radius: 11px;
-}
-
-.transaction-dialog::backdrop { background: rgb(0 0 0 / 30%); }
