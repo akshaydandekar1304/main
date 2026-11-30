@@ -14,7 +14,7 @@
       <div class="toolbar">
         <app-search (searchChange)="matchesSearch.set($event); page.set(1)" />
         <app-filter [users]="customers" [salesMode]="true" (filterChange)="matchesFilters.set($event); page.set(1)" />
-        <button class="add-sale" type="button" aria-label="Add sale" (click)="openSaleForm(saleForm, addDialog, null)">+</button>
+        <button class="add-sale" type="button" aria-label="Add sale" (click)="saleForm.reset(); addDialog.showModal()">+</button>
       </div>
     </header>
 
@@ -80,7 +80,7 @@
                     </label>
                   }
                   <button type="button" class="sale-action"
-                    (click)="actions.close(); openSaleForm(saleForm, addDialog, sale)">
+                    (click)="actions.close(); editSales.open(sale)">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="actionIcons.edit" /></svg>
                     Edit Sale
                   </button>
@@ -115,9 +115,11 @@
 
   <app-sales-details #details />
 
+  <app-edit-sales #editSales [customers]="customers" [sales]="sales()" (saved)="updateSale($event)" />
+
   <dialog #addDialog aria-labelledby="add-sale-title">
     <form #saleForm (submit)="saveSale($event, saleForm, addDialog)">
-      <h2 id="add-sale-title">{{ editingSale() ? 'Edit sale' : 'Add sale' }}</h2>
+      <h2 id="add-sale-title">Add sale</h2>
       <label>Customer
         <select name="customer" required>
           <option value="">Select customer</option>
@@ -137,7 +139,7 @@
       <label>Expiry date <input name="expiry" type="date" required /></label>
       <footer class="dialog-actions">
         <button class="outline" type="button" (click)="addDialog.close()">Cancel</button>
-        <button class="outline" type="submit">{{ editingSale() ? 'Save changes' : 'Add sale' }}</button>
+        <button class="outline" type="submit">Add sale</button>
       </footer>
     </form>
   </dialog>

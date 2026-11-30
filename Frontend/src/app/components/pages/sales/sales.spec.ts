@@ -100,4 +100,27 @@ describe('Sales', () => {
     drawer.dispatchEvent(new MouseEvent('click', { clientX: 650, clientY: 100 }));
     expect(drawer.open).toBe(false);
   });
+
+  it('opens Edit Sale with the selected row and saves the edited remark', () => {
+    const page = fixture.nativeElement as HTMLElement;
+    const menu = page.querySelector('app-action-menu')!;
+    menu.querySelector<HTMLElement>('[popover]')!.hidePopover = () => {};
+    const drawer = page.querySelector<HTMLDialogElement>('app-edit-sales dialog')!;
+    drawer.showModal = () => { drawer.open = true; };
+    drawer.close = () => { drawer.open = false; };
+    const edit = Array.from(menu.querySelectorAll('button')).find(button => button.textContent?.trim() === 'Edit Sale')!;
+    edit.click();
+    fixture.detectChanges();
+
+    expect(drawer.querySelector<HTMLInputElement>('input[type="email"]')?.value).toBe('milan@example.com');
+    expect(drawer.querySelector<HTMLSelectElement>('select[formControlName="product"]')?.value).toContain('MEGA TEST SERIES');
+    const remark = drawer.querySelector('textarea')!;
+    remark.value = 'Updated from Edit Sale';
+    remark.dispatchEvent(new Event('input'));
+    drawer.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+    fixture.detectChanges();
+
+    expect(drawer.open).toBe(false);
+    expect(page.querySelector('tbody tr')?.textContent).toContain('Updated from Edit Sale');
+  });
 });

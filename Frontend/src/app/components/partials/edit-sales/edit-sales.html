@@ -1,1 +1,60 @@
-<p>edit-sales works!</p>
+<dialog #drawer aria-labelledby="edit-sale-title" (click)="closeOnBackdropClick($event)">
+  <header>
+    <h2 id="edit-sale-title">Edit Sale</h2>
+    <button type="button" aria-label="Close Edit Sale" autofocus (click)="drawer.close()">&times;</button>
+  </header>
+
+  <form class="edit-form" [formGroup]="form" (ngSubmit)="submit()" ngNativeValidate>
+    <div class="fields">
+      <label>
+        User Email *
+        <input #email type="email" formControlName="email" list="edit-sale-emails" required
+          (input)="customerError.set('')" (change)="matchCustomer('email', email.value)" />
+      </label>
+      <datalist id="edit-sale-emails">
+        @for (customer of customers(); track customer.id) { <option [value]="customer.email"></option> }
+      </datalist>
+
+      <label>
+        User Phone *
+        <input #phone type="tel" formControlName="phone" list="edit-sale-phones" required
+          (input)="customerError.set('')" (change)="matchCustomer('phone', phone.value)" />
+      </label>
+      <datalist id="edit-sale-phones">
+        @for (customer of customers(); track customer.id) { <option [value]="customer.phone"></option> }
+      </datalist>
+      @if (customerError()) {
+        <p class="error" role="alert">{{ customerError() }}</p>
+      }
+
+      <label>
+        Product Type
+        <select #type formControlName="type" required (change)="changeType(type.value)">
+          @for (option of types(); track option) { <option [value]="option">{{ option }}</option> }
+        </select>
+      </label>
+
+      <label>
+        {{ productType() === 'Batches' ? 'Batch' : productType() || 'Product' }}
+        <select formControlName="product" required>
+          <option value="">Select product</option>
+          @for (product of products(); track product) { <option [value]="product">{{ product }}</option> }
+        </select>
+      </label>
+
+      <label>
+        Expiry Date
+        <input type="date" formControlName="expiry" required />
+      </label>
+
+      <label>
+        Remarks
+        <textarea formControlName="remark" rows="3"></textarea>
+      </label>
+    </div>
+
+    <footer>
+      <button class="submit" type="submit">Submit</button>
+    </footer>
+  </form>
+</dialog>

@@ -4,6 +4,7 @@ import { Component, computed, linkedSignal, signal } from '@angular/core';
 import { actionIcons } from '../../../shared/action-icons';
 import { Transactions } from './transactions/transactions';
 import type { UserRow } from '../../../shared/interfaces/UserRow';
+import { EditSales } from '../../partials/edit-sales/edit-sales';
 import { Filter } from '../../partials/filter/filter';
 import { Pagination } from '../../partials/pagination/pagination';
 import { SalesDetails } from '../../partials/sales-details/sales-details';
@@ -25,18 +26,17 @@ const sampleSales: Sale[] = [
 ];
 
 @Component({
-  imports: [ActionMenu, CurrencyPipe, DatePipe, Filter, Pagination, SalesDetails, Search, Transactions],
+  imports: [ActionMenu, CurrencyPipe, DatePipe, EditSales, Filter, Pagination, SalesDetails, Search, Transactions],
   selector: 'app-sales',
   styleUrls: ['./sales-table.css', './sales.css'],
   templateUrl: './sales.html',
 })
 export class Sales {
-  private readonly sales = signal(sampleSales);
+  protected readonly sales = signal(sampleSales);
   readonly customers = customers;
   readonly views: readonly SaleView[] = ['Sales', 'Transactions'];
   readonly view = signal<SaleView>('Sales');
   readonly selectedSale = signal<Sale | null>(null);
-  readonly editingSale = signal<Sale | null>(null);
   readonly actionIcons = actionIcons;
   readonly switches = [
     { field: 'enabled', label: 'Enabled' },
@@ -95,24 +95,9 @@ export class Sales {
     dialog.close();
   }
 
-  openSaleForm(form: HTMLFormElement, dialog: HTMLDialogElement, sale: Sale | null): void {
-    this.editingSale.set(sale);
-    form.reset();
-    if (sale) {
-      const values = {
-        customer: String(sale.customer.id), product: sale.product, type: sale.type,
-        expiry: sale.expiry, earnings: String(sale.earnings),
-      };
-      for (const [name, value] of Object.entries(values)) {
-        const field = form.elements.namedItem(name);
-        if (field instanceof HTMLInputElement || field instanceof HTMLSelectElement) {
-          field.value = value;
-        }
-      }
-    }
-    dialog.showModal();
+  updateSale(sale: Sale): void {
+    this.sales.update(sales => sales.map(row => row.transactionId === sale.transactionId ? sale : row));
   }
-
   saveSale(event: SubmitEvent, form: HTMLFormElement, dialog: HTMLDialogElement): void {
     event.preventDefault();
     const fields = new FormData(form);
@@ -120,21 +105,17 @@ export class Sales {
     const product = String(fields.get('product')).trim();
     if (!customer || !product) return;
 
-    const editing = this.editingSale();
     const sale: Sale = {
-      ...editing,
-      transactionId: editing?.transactionId ?? 'manual_' + crypto.randomUUID(),
+      transactionId: 'manual_' + crypto.randomUUID(),
       customer,
       product,
       type: String(fields.get('type')),
-      date: editing?.date ?? new Date().toISOString(),
+      date: new Date().toISOString(),
       expiry: String(fields.get('expiry')),
       earnings: Number(fields.get('earnings')),
     };
-    this.sales.update(sales => editing
-      ? sales.map(row => row.transactionId === sale.transactionId ? sale : row)
-      : [sale, ...sales]);
-    if (!editing) this.page.set(1);
+    this.sales.update(sales => [sale, ...sales]);
+    this.page.set(1);
     form.reset();
     dialog.close();
   }
