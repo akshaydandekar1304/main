@@ -1,4 +1,4 @@
-import type { SortField } from '../custom-types/SortField';
+import type { SortField } from './SortField';
 
 export interface UserSort {
   field: SortField;

@@ -1,18 +1,18 @@
-import { ActionMenu } from '../../partials/action-menu/action-menu';
+import { ActionMenu } from '../components/partials/action-menu/action-menu';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, computed, linkedSignal, signal } from '@angular/core';
-import { actionIcons } from '../../../shared/action-icons';
+import { actionIcons } from '../shared/action-icons';
 import { Transactions } from './transactions/transactions';
-import type { UserRow } from '../../../shared/interfaces/UserRow';
-import { EditSales } from '../../partials/edit-sales/edit-sales';
-import { Filter } from '../../partials/filter/filter';
-import { Pagination } from '../../partials/pagination/pagination';
-import { SalesDetails } from '../../partials/sales-details/sales-details';
-import { Search } from '../../partials/search/search';
-import type { Sale } from '../../../shared/interfaces/Sale';
-import type { SaleOption } from '../../../shared/custom-types/SaleOption';
-import type { SaleView } from '../../../shared/custom-types/SaleView';
-import type { UserPredicate } from '../../../shared/custom-types/UserPredicate';
+import type { UserRow } from '../shared/interfaces/UserRow';
+import { EditSales } from './edit-sales/edit-sales';
+import { Filter } from '../components/partials/filter/filter';
+import { Pagination } from '../components/partials/pagination/pagination';
+import { SalesDetails } from './sales-details/sales-details';
+import { Search } from '../components/partials/search/search';
+import type { Sale } from './Sale';
+import type { SaleOption } from './SaleOption';
+import type { SaleView } from './SaleView';
+import type { UserPredicate } from '../shared/custom-types/UserPredicate';
 
 const customers: UserRow[] = [
   { id: 13039, name: 'Milan Verma', email: 'milan@example.com', phone: '5550111', handle: '@milan', state: 'Madhya Pradesh', joined: '2026-11-25T09:00:00+05:30' },

@@ -1,6 +1,6 @@
 import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
 import { Component, ElementRef, signal, viewChild } from '@angular/core';
-import type { Transaction } from '../../../shared/interfaces/Transaction';
+import type { Transaction } from '../Transaction';
 
 @Component({
   imports: [CurrencyPipe, DatePipe, DecimalPipe],

@@ -1,5 +1,5 @@
 import { Component, ElementRef, input, output, signal, viewChild } from '@angular/core';
-import type { NewUserDetails } from '../../../shared/interfaces/NewUserDetails';
+import type { NewUserDetails } from '../NewUserDetails';
 
 @Component({
   selector: 'app-add-new-user',

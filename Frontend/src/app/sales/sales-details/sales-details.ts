@@ -1,6 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { Component, ElementRef, signal, viewChild } from '@angular/core';
-import type { Sale } from '../../../shared/interfaces/Sale';
+import type { Sale } from '../Sale';
 
 @Component({
   imports: [DatePipe],

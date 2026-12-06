@@ -3,7 +3,7 @@ import { Component, computed, linkedSignal, signal } from '@angular/core';
 import { actionIcons } from '../../../shared/action-icons';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map, timer } from 'rxjs';
-import type { Coupon } from '../../../shared/interfaces/Coupon';
+import type { Coupon } from './Coupon';
 import { ActionMenu } from '../../partials/action-menu/action-menu';
 import { Pagination } from '../../partials/pagination/pagination';
 
@@ -22,7 +22,7 @@ const samples: Coupon[] = [
   imports: [ActionMenu, DatePipe, Pagination],
   selector: 'app-coupons',
   templateUrl: './coupons.html',
-  styleUrls: ['../sales/sales-table.css', './coupons.css'],
+  styleUrls: ['../../../sales/sales-table.css', './coupons.css'],
 })
 export class Coupons {
   protected readonly actionIcons = actionIcons;

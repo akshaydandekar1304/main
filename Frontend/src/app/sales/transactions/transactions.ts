@@ -1,14 +1,14 @@
-import { ActionMenu } from '../../../partials/action-menu/action-menu';
+import { ActionMenu } from '../../components/partials/action-menu/action-menu';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, computed, signal } from '@angular/core';
-import { actionIcons } from '../../../../shared/action-icons';
-import type { UserPredicate } from '../../../../shared/custom-types/UserPredicate';
-import type { Transaction } from '../../../../shared/interfaces/Transaction';
-import type { UserRow } from '../../../../shared/interfaces/UserRow';
-import { Filter } from '../../../partials/filter/filter';
-import { Pagination } from '../../../partials/pagination/pagination';
-import { Search } from '../../../partials/search/search';
-import { TransactionDetails } from '../../../partials/transaction-details/transaction-details';
+import { actionIcons } from '../../shared/action-icons';
+import type { UserPredicate } from '../../shared/custom-types/UserPredicate';
+import type { Transaction } from '../Transaction';
+import type { UserRow } from '../../shared/interfaces/UserRow';
+import { Filter } from '../../components/partials/filter/filter';
+import { Pagination } from '../../components/partials/pagination/pagination';
+import { Search } from '../../components/partials/search/search';
+import { TransactionDetails } from '../transaction-details/transaction-details';
 
 const customers: UserRow[] = ['Avery Gupta', 'Milan Verma', 'Anika Singh', 'Dev Patel', 'Priya Rao', 'Yash Shah'].map((name, index) => ({
   id: 13039 - index, name, email: `customer${index + 1}@example.com`,

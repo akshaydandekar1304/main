@@ -1,6 +1,6 @@
 import { Component, computed, input, output } from '@angular/core';
 import type { UserRow } from '../../../shared/interfaces/UserRow';
-import type { UserFilters } from '../../../shared/interfaces/UserFilters';
+import type { UserFilters } from './UserFilters';
 import type { UserPredicate } from '../../../shared/custom-types/UserPredicate';
 
 const emptyFilters: UserFilters = { type: '', credits: '', status: '', from: '', to: '', otp: '', state: '' };

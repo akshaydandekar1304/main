@@ -1,6 +1,6 @@
 import { Component, inject, input } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
-import type { NavigationItem } from '../../../shared/interfaces/NavigationItem';
+import type { NavigationItem } from './NavigationItem';
 
 @Component({
   imports: [RouterLink, RouterLinkActive],

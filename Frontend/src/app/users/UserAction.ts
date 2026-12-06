@@ -1,4 +1,4 @@
-import type { actionIcons } from '../action-icons';
+import type { actionIcons } from '../shared/action-icons';
 
 export interface UserAction {
   label: string;

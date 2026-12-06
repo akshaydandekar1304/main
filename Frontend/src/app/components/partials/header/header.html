@@ -20,7 +20,7 @@
       (click)="toggleAdminMenu($event)"
     >
       <span class="profile-avatar" aria-hidden="true">{{ auth.user()?.name?.charAt(0)?.toUpperCase() || 'A' }}</span>
-      <span>{{ auth.user()?.name || 'Account' }}</span>
+      <span>{{ institutionAuth.institution()?.name || auth.user()?.name || 'Account' }}</span>
       <span class="profile-chevron" aria-hidden="true"></span>
     </button>
 
@@ -41,12 +41,12 @@
             </svg>
             {{ auth.user() ? 'Profile' : 'Sign in' }}
           </button>
-          @if (auth.user()) {
-            <button type="button" role="menuitem" (click)="auth.logout(); closeAdminMenu()">
+          @if (institutionAuth.institution()) {
+            <button type="button" role="menuitem" (click)="signOutOfInstitution()">
               <svg class="account-action-icon logout-action-icon" viewBox="0 0 20 20" aria-hidden="true">
                 <path d="M8 3H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4M11 6l4 4-4 4m4-4H6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" />
               </svg>
-              Logout
+              Sign out of institution
             </button>
           }
         </div>

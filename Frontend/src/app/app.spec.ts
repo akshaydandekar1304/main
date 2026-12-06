@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { App } from './app';
 import { routes } from './app.routes';
+import { InstitutionAuth } from './institution-auth/institution-auth';
 
 describe('App', () => {
   beforeEach(async () => {
@@ -11,6 +12,31 @@ describe('App', () => {
       providers: [provideHttpClient(), provideRouter(routes)],
     })
       .compileComponents();
+    TestBed.inject(InstitutionAuth).signIn('4006459', 'Kakora@123');
+  });
+
+  it('redirects signed-out visitors from a portal URL to institution sign-in', async () => {
+    TestBed.inject(InstitutionAuth).signOut();
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/reports/users');
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(router.url).toBe('/login');
+    expect(fixture.nativeElement.querySelector('h1').textContent).toBe('Institution sign-in');
+    expect(fixture.nativeElement.querySelector('app-header')).toBeNull();
+  });
+
+  it('resolves both demo institutions from their credentials', () => {
+    const auth = TestBed.inject(InstitutionAuth);
+    expect(auth.institution()?.name).toBe('Hornbill Institute');
+    auth.signOut();
+    expect(auth.signIn('4006459', 'wrong-password')).toBe(false);
+    expect(auth.institution()).toBeNull();
+    expect(auth.signIn('4006459', '12345')).toBe(true);
+    expect(auth.institution()?.name).toBe('Satyendra PAT institution');
   });
 
   it('should create the app', () => {

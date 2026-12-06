@@ -1,7 +1,7 @@
 import { Component, computed, ElementRef, input, output, signal, viewChild } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import type { Sale } from '../../../shared/interfaces/Sale';
-import type { UserRow } from '../../../shared/interfaces/UserRow';
+import type { Sale } from '../Sale';
+import type { UserRow } from '../../shared/interfaces/UserRow';
 
 @Component({
   imports: [ReactiveFormsModule],

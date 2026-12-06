@@ -1,5 +1,5 @@
 import { Component, signal } from '@angular/core';
-import type { DashboardFilterPeriod } from '../../../shared/custom-types/DashboardFilterPeriod';
+import type { DashboardFilterPeriod } from './DashboardFilterPeriod';
 
 @Component({
   imports: [],

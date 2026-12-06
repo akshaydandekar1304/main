@@ -1,4 +1,4 @@
-import type { UserRow } from './UserRow';
+import type { UserRow } from '../shared/interfaces/UserRow';
 
 export interface Transaction {
   id: number;

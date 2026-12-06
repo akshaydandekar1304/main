@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import { switchMap, tap } from 'rxjs';
 import type { ApiUser, LoginRequest, RegisterRequest, TokenResponse } from '../models/user';
+import { USER_LOGIN_URL, USER_REGISTER_URL } from '../shared/constants/urls';
 import { GetUser } from './get-user';
 
 @Injectable({ providedIn: 'root' })
@@ -12,7 +13,7 @@ export class Auth {
   readonly user = () => this.session()?.user ?? null;
 
   login(credentials: LoginRequest) {
-    return this.http.post<TokenResponse>('/api/v1/auth/login', credentials).pipe(
+    return this.http.post<TokenResponse>(USER_LOGIN_URL, credentials).pipe(
       switchMap(({ access_token }) => this.users.me(access_token).pipe(
         tap(user => this.session.set({ token: access_token, user })),
       )),
@@ -20,7 +21,7 @@ export class Auth {
   }
 
   register(request: RegisterRequest) {
-    return this.http.post<ApiUser>('/api/v1/auth/register', request);
+    return this.http.post<ApiUser>(USER_REGISTER_URL, request);
   }
 
   authorization(): Record<string, string> {

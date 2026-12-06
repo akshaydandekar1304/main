@@ -1,18 +1,18 @@
-import { ActionMenu } from '../../partials/action-menu/action-menu';
+import { ActionMenu } from '../components/partials/action-menu/action-menu';
 import { DatePipe } from '@angular/common';
 import { Component, computed, linkedSignal, signal } from '@angular/core';
-import type { SortField } from '../../../shared/custom-types/SortField';
-import type { NewUserDetails } from '../../../shared/interfaces/NewUserDetails';
-import type { UserSort } from '../../../shared/interfaces/UserSort';
-import type { UserAction } from '../../../shared/interfaces/UserAction';
-import type { UserPredicate } from '../../../shared/custom-types/UserPredicate';
+import type { SortField } from './SortField';
+import type { NewUserDetails } from './NewUserDetails';
+import type { UserSort } from './UserSort';
+import type { UserAction } from './UserAction';
+import type { UserPredicate } from '../shared/custom-types/UserPredicate';
 
-import { actionIcons } from '../../../shared/action-icons';
-import { AddNewUser } from '../../partials/add-new-user/add-new-user';
-import { Filter } from '../../partials/filter/filter';
-import { Pagination } from '../../partials/pagination/pagination';
-import { Search } from '../../partials/search/search';
-import type { UserRow } from '../../../shared/interfaces/UserRow';
+import { actionIcons } from '../shared/action-icons';
+import { AddNewUser } from './add-new-user/add-new-user';
+import { Filter } from '../components/partials/filter/filter';
+import { Pagination } from '../components/partials/pagination/pagination';
+import { Search } from '../components/partials/search/search';
+import type { UserRow } from '../shared/interfaces/UserRow';
 
 const sampleUsers: UserRow[] = [
   { id: 13048, name: 'Sam Kapoor', email: 'sam@example.com', phone: '5550101', handle: '@sam', state: 'Madhya Pradesh', joined: '2026-11-29T14:11:00+05:30', referralCredits: 20, otpVerified: true },

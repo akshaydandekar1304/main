@@ -1,5 +1,5 @@
 import { Component, output, signal } from '@angular/core';
-import type { SearchField } from '../../../shared/interfaces/SearchField';
+import type { SearchField } from './SearchField';
 import type { UserPredicate } from '../../../shared/custom-types/UserPredicate';
 
 const searchFields: readonly SearchField[] = [
