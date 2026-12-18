@@ -11,6 +11,16 @@ from app.api.v1.api import api_router
 async def lifespan(app: FastAPI):
     # Convenient for local learning. Use Alembic migrations in production.
     Base.metadata.create_all(bind=engine)
+    # SQLAlchemy create_all does not extend PostgreSQL enums on an existing database.
+    with engine.begin() as connection:
+        connection.execute(text("ALTER TYPE user_role ADD VALUE IF NOT EXISTS 'ORGANIZATION'"))
+        connection.execute(text("ALTER TABLE courses ADD COLUMN IF NOT EXISTS category VARCHAR(80) NOT NULL DEFAULT 'General'"))
+        connection.execute(text("ALTER TABLE courses ADD COLUMN IF NOT EXISTS level VARCHAR(40) NOT NULL DEFAULT 'All levels'"))
+        connection.execute(text("ALTER TABLE courses ADD COLUMN IF NOT EXISTS duration_hours INTEGER NOT NULL DEFAULT 0"))
+        connection.execute(text("ALTER TABLE courses ADD COLUMN IF NOT EXISTS lesson_count INTEGER NOT NULL DEFAULT 0"))
+        connection.execute(text("ALTER TABLE courses ADD COLUMN IF NOT EXISTS rating NUMERIC(2, 1) NOT NULL DEFAULT 4.8"))
+        connection.execute(text("ALTER TABLE courses ADD COLUMN IF NOT EXISTS instructor_name VARCHAR(120) NOT NULL DEFAULT 'EduConnect Educator'"))
+        connection.execute(text("ALTER TABLE courses ADD COLUMN IF NOT EXISTS featured BOOLEAN NOT NULL DEFAULT FALSE"))
     yield
 
 

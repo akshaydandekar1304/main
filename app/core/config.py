@@ -10,6 +10,13 @@ class Settings(BaseSettings):
     database_url: str
     secret_key: str
     access_token_expire_minutes: int = 30
+    frontend_base_url: str = "http://127.0.0.1:4200"
+    mail_host: str | None = None
+    mail_port: int = 587
+    mail_username: str | None = None
+    mail_password: str | None = None
+    mail_from: str = "noreply@educonnect.local"
+    mail_starttls: bool = True
 
     model_config = SettingsConfigDict(
         env_file=".env",

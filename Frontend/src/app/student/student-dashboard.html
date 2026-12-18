@@ -1,0 +1,76 @@
+<div class="student-app">
+  <header class="topbar">
+    <a class="brand" routerLink="/student" aria-label="EduConnect student home">
+      <span class="brand-mark">e</span><span>EduConnect</span>
+    </a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a class="nav-link active" href="#home">Home</a>
+      <a class="nav-link" href="#my-learning">My learning</a>
+      <a class="nav-link" href="#explore">Explore courses</a>
+    </nav>
+    <div class="profile">
+      <span class="avatar">{{ studentName().slice(0, 1).toUpperCase() }}</span>
+      <span class="profile-name">{{ studentName() }}</span>
+      <button class="signout" type="button" (click)="signOut()">Sign out</button>
+    </div>
+  </header>
+
+  <main id="home">
+    <section class="welcome">
+      <div class="welcome-copy">
+        <p class="eyebrow">YOUR LEARNING SPACE</p>
+        <h1>Keep moving forward, {{ studentName() }}.</h1>
+        <p>Build your skills and get closer to what you want to achieve.</p>
+        <a class="primary-link" href="#explore">Explore courses <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="welcome-art" aria-hidden="true"><div class="art-sun"></div><div class="art-book">✦</div><div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><div class="art-caption">LEARN<br>EVERY DAY</div></div>
+    </section>
+
+    @if (notice()) { <div class="notice" role="status">{{ notice() }} <button type="button" aria-label="Dismiss" (click)="notice.set('')">×</button></div> }
+
+    <section class="section learning-section" id="my-learning">
+      <div class="section-heading"><div><p class="eyebrow">PICK UP WHERE YOU LEFT OFF</p><h2>My learning</h2></div><span class="section-count">{{ myCourses().length }} courses</span></div>
+      @if (loading()) {
+        <div class="empty-panel"><span class="loader"></span><p>Loading your learning space…</p></div>
+      } @else if (myCourses().length) {
+        <div class="course-grid learning-grid">
+          @for (course of myCourses(); track course.id) {
+            <article class="course-card"><div class="course-art" [attr.data-category]="course.category"><span>{{ course.category }}</span><span class="art-symbol">✦</span></div><div class="course-body"><p class="instructor">{{ course.instructor_name }}</p><h3>{{ course.title }}</h3><p class="course-meta">{{ course.lesson_count }} lessons <span>·</span> {{ course.duration_hours }} hours</p><div class="course-footer"><span class="rating">★ {{ course.rating }}</span><span class="enrolled-label">Enrolled</span></div></div></article>
+          }
+        </div>
+      } @else {
+        <div class="empty-panel"><div class="empty-icon">▤</div><div><h3>Your learning journey starts here</h3><p>Enroll in a free course or explore the catalog to find your next goal.</p></div><a href="#explore">Browse courses <span aria-hidden="true">→</span></a></div>
+      }
+    </section>
+
+    @if (!loading() && featuredCourses().length) {
+      <section class="section featured-section">
+        <div class="section-heading"><div><p class="eyebrow">HANDPICKED FOR YOU</p><h2>Featured courses</h2></div></div>
+        <div class="featured-row">
+          @for (course of featuredCourses(); track course.id) {
+            <article class="feature-card"><div class="feature-tag">POPULAR</div><div class="feature-icon">{{ course.category === 'Technology' ? '⌘' : '✦' }}</div><div class="feature-content"><span class="category-label">{{ course.category }} · {{ course.level }}</span><h3>{{ course.title }}</h3><p>{{ course.instructor_name }} <span>·</span> ★ {{ course.rating }}</p><a href="#explore">View course <span aria-hidden="true">→</span></a></div></article>
+          }
+        </div>
+      </section>
+    }
+
+    <section class="section explore-section" id="explore">
+      <div class="section-heading explore-heading"><div><p class="eyebrow">FIND YOUR NEXT COURSE</p><h2>Explore the catalog</h2><p class="section-subtitle">Learn from expert educators, at your own pace.</p></div><label class="search-box"><span aria-hidden="true">⌕</span><input type="search" placeholder="Search courses or subjects" [value]="query()" (input)="query.set($any($event.target).value)"></label></div>
+      <div class="filters" aria-label="Filter courses by subject">
+        @for (category of categories(); track category) { <button type="button" class="filter-pill" [class.selected]="selectedCategory() === category" (click)="selectedCategory.set(category)">{{ category }}</button> }
+      </div>
+      @if (loading()) {
+        <div class="empty-panel"><span class="loader"></span><p>Finding courses for you…</p></div>
+      } @else if (visibleCourses().length) {
+        <div class="course-grid">
+          @for (course of visibleCourses(); track course.id) {
+            <article class="course-card"><div class="course-art" [attr.data-category]="course.category"><span>{{ course.category }}</span>@if (course.featured) { <span class="featured-label">Featured</span> }<span class="art-symbol">{{ course.category === 'Technology' ? '⌘' : '✦' }}</span></div><div class="course-body"><div class="course-overline"><span class="level-label">{{ course.level }}</span><span class="rating">★ {{ course.rating }}</span></div><h3>{{ course.title }}</h3><p class="instructor">{{ course.instructor_name }}</p><p class="course-meta">{{ course.lesson_count }} lessons <span>·</span> {{ course.duration_hours }} hours</p><div class="course-footer"><strong class="price">{{ formatPrice(course) }}</strong>@if (enrolledIds().has(course.id)) { <span class="enrolled-label">In your learning</span> } @else { <button class="enroll-button" type="button" [disabled]="busyCourseId() === course.id" (click)="enroll(course)">{{ busyCourseId() === course.id ? 'Adding…' : course.course_type === 'free' ? 'Enroll free' : 'View course' }}</button> }</div></div></article>
+          }
+        </div>
+      } @else {
+        <div class="empty-panel"><div class="empty-icon">⌕</div><div><h3>No courses found</h3><p>Try another search or choose a different subject.</p></div></div>
+      }
+    </section>
+  </main>
+  <footer class="footer"><a class="brand" href="#home"><span class="brand-mark">e</span><span>EduConnect</span></a><span>Learning that moves with you.</span></footer>
+</div>

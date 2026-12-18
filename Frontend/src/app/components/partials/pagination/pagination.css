@@ -1,0 +1,91 @@
+:host {
+  display: block;
+  margin-block-start: 1.125rem;
+}
+
+nav,
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+nav {
+  justify-content: space-between;
+}
+
+input,
+select,
+button {
+  font: inherit;
+  color: #46515b;
+  background: #fff;
+}
+
+input,
+select {
+  box-sizing: border-box;
+  min-height: 2.5rem;
+  padding-inline: 0.7rem;
+  border: 1px solid #d8d8d8;
+  border-radius: 0.625rem;
+}
+
+input {
+  width: 6rem;
+}
+
+.pages {
+  display: flex;
+  flex-wrap: wrap;
+  border: 1px solid #dedede;
+  border-radius: 0.625rem;
+  box-shadow: 0 1px 5px #0002;
+}
+
+.pages > * {
+  display: grid;
+  place-items: center;
+  min-width: 2.25rem;
+  min-height: 2.5rem;
+  padding-inline: 0.625rem;
+  border: 0;
+}
+
+.pages > * + * {
+  border-inline-start: 1px solid #dedede;
+}
+
+.pages > :first-child {
+  border-start-start-radius: inherit;
+  border-end-start-radius: inherit;
+}
+
+.pages > :last-child {
+  border-start-end-radius: inherit;
+  border-end-end-radius: inherit;
+}
+
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+button:disabled {
+  color: #757575;
+}
+
+button:not(:disabled):hover {
+  background: #f3f3f3;
+}
+
+.pages button[aria-current='page'] {
+  background: #202020;
+  color: #fff;
+}
+
+:where(button, input, select):focus-visible {
+  outline: 2px solid #4655e8;
+  outline-offset: 2px;
+  z-index: 1;
+}

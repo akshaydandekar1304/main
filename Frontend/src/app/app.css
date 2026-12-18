@@ -1,0 +1,24 @@
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+.workspace {
+  min-height: 100vh;
+  margin-left: 78px;
+  background: #fff;
+}
+
+.workspace.explorer-open {
+  margin-left: 290px;
+}
+
+@media (max-width: 600px) {
+  .workspace.explorer-open {
+    margin-left: 78px;
+  }
+
+  .workspace.explorer-open app-header {
+    z-index: 1001;
+  }
+}

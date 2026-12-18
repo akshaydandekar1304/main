@@ -1,0 +1,11 @@
+@if (institution()) {
+  <app-explorer-panel id="explorer-panel" [pinnedOpen]="explorerOpen()"></app-explorer-panel>
+}
+
+<div [class.workspace]="institution()" [class.explorer-open]="institution() && explorerOpen()">
+  @if (institution()) {
+    <app-header [explorerOpen]="explorerOpen()" (explorerToggle)="toggleExplorer()"
+      (institutionSignedOut)="explorerOpen.set(false)"></app-header>
+  }
+  <router-outlet></router-outlet>
+</div>

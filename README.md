@@ -56,6 +56,26 @@ Open:
 - Health: http://127.0.0.1:8000/health
 - Database health: http://127.0.0.1:8000/health/database
 
+## Account registration and password reset
+
+The public registration endpoint accepts student and organization accounts. Admin accounts must be provisioned privately.
+
+For local development, leave `MAIL_HOST` empty. The forgot-password form displays a local reset link for an existing account. The API also logs that link to the backend console. For a deployed app, configure `FRONTEND_BASE_URL` and the `MAIL_*` settings in `.env` so reset links are sent by your SMTP provider.
+
+Required SMTP settings for email delivery:
+
+```env
+FRONTEND_BASE_URL=https://your-frontend.example.com
+MAIL_HOST=smtp.example.com
+MAIL_PORT=587
+MAIL_USERNAME=your-smtp-username
+MAIL_PASSWORD=your-smtp-password
+MAIL_FROM=noreply@example.com
+MAIL_STARTTLS=true
+```
+
+Reset links expire after one hour and can only be used once. The API returns the same confirmation for existing and unknown email addresses.
+
 ## 5. Test the basic flow
 1. `POST /api/v1/auth/register` with a student or educator role.
 2. `POST /api/v1/auth/login` with the same email and password.

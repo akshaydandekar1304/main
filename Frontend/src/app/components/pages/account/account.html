@@ -1,0 +1,18 @@
+<main class="account-page">
+  @if (auth.user(); as user) {
+    <h1>Account</h1>
+    <section class="account-profile">
+      <h2>{{ user.organization_name || user.name }}</h2>
+      <p>{{ user.email }}</p>
+      <p>Account type: {{ user.role }}</p>
+      <button type="button" (click)="signOut()">Sign out</button>
+    </section>
+  } @else {
+    <h1>Account</h1>
+    <p>Sign in to view your account details.</p>
+    <div class="actions">
+      <a routerLink="/login">Sign in</a>
+      <a routerLink="/register">Create an account</a>
+    </div>
+  }
+</main>

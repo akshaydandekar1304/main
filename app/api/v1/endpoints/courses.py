@@ -12,12 +12,19 @@ router = APIRouter()
 @router.post("", response_model=CoursePublic, status_code=status.HTTP_201_CREATED)
 def create_course(
     payload: CourseCreate,
-    current_user: User = Depends(require_roles(UserRole.EDUCATOR)),
+    current_user: User = Depends(require_roles(UserRole.EDUCATOR, UserRole.ORGANIZATION)),
     db: Session = Depends(get_db),
 ):
     course = Course(
         title=payload.title,
         description=payload.description,
+        category=payload.category,
+        level=payload.level,
+        duration_hours=payload.duration_hours,
+        lesson_count=payload.lesson_count,
+        rating=payload.rating,
+        instructor_name=payload.instructor_name,
+        featured=payload.featured,
         course_type=payload.course_type,
         price=payload.price,
         educator_id=current_user.id,
@@ -43,7 +50,7 @@ def get_course(course_id: int, db: Session = Depends(get_db)):
 
 @router.get("/mine/created", response_model=list[CoursePublic])
 def my_courses(
-    current_user: User = Depends(require_roles(UserRole.EDUCATOR)),
+    current_user: User = Depends(require_roles(UserRole.EDUCATOR, UserRole.ORGANIZATION)),
     db: Session = Depends(get_db),
 ):
     statement = select(Course).where(Course.educator_id == current_user.id)

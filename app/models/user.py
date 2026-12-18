@@ -8,6 +8,7 @@ from app.db.base import Base
 class UserRole(str, Enum):
     STUDENT = "student"
     EDUCATOR = "educator"
+    ORGANIZATION = "organization"
     ADMIN = "admin"
 
 
@@ -28,3 +29,8 @@ class User(Base):
     )
 
     courses: Mapped[list["Course"]] = relationship(back_populates="educator")
+    organization: Mapped["Organization | None"] = relationship(back_populates="user", uselist=False)
+
+    @property
+    def organization_name(self) -> str | None:
+        return self.organization.name if self.organization else None
