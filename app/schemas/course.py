@@ -40,5 +40,5 @@ class CoursePublic(BaseModel):
     featured: bool
     course_type: CourseType
     price: float
-    educator_id: int
+    educator_id: int | None
     created_at: datetime

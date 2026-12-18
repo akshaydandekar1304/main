@@ -29,7 +29,7 @@ uv sync
 uv run uvicorn app.main:app --reload
 ```
 
-The defaults connect to `mongodb://127.0.0.1:27017` and create/use the `educonnect` database. Set `SECRET_KEY` in `.env` before using the app beyond local development. On first API startup, MongoDB indexes are created and the portal's existing sample user, sale, transaction, and coupon rows are inserted into their collections when those collections are empty. The screens then fetch and update those documents through `/api/v1/portal`.
+The defaults connect to `mongodb://127.0.0.1:27017` and create/use the `educonnect` database. Set `SECRET_KEY` in `.env` before using the app beyond local development. On API startup, MongoDB indexes are created and demo records are inserted once into the portal collections and course catalog. The UI reads and updates records through the API; it does not use these fixture lists directly. The course catalog includes UPSC ESE 2027 mock courses. The course seeder only inserts missing titles, so later app starts do not overwrite MongoDB edits.
 
 API docs: <http://127.0.0.1:8000/docs>
 

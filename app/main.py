@@ -4,13 +4,15 @@ from app.core.config import settings
 from app.db.session import client, database, ensure_indexes
 from app.db.seed_portal_demo import seed_portal_demo
 from app.api.v1.api import api_router
+from seed_student_courses import seed as seed_student_courses
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     client.admin.command("ping")
-    ensure_indexes()
     seed_portal_demo()
+    ensure_indexes()
+    seed_student_courses()
     app.state.database = database
     try:
         yield

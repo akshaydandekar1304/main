@@ -14,6 +14,7 @@ import { Pagination } from '../components/partials/pagination/pagination';
 import { Search } from '../components/partials/search/search';
 import type { UserRow } from '../shared/interfaces/UserRow';
 import { PortalDataApi } from '../services/portal-data';
+import { apiError } from '../services/api-error';
 
 @Component({
   imports: [ActionMenu, AddNewUser, DatePipe, Filter, Pagination, Search],
@@ -92,7 +93,7 @@ export class Users {
   setUserEnabled(id: number, enabled: boolean): void {
     this.api.updateUser(id, { enabled }).subscribe({
       next: updated => this.users.update(users => users.map(user => user.id === id ? updated : user)),
-      error: () => this.error.set('Could not save this user setting.'),
+      error: error => this.error.set(apiError(error, 'Could not save this user setting.')),
     });
   }
 
@@ -104,7 +105,7 @@ export class Users {
   addUser(details: NewUserDetails): void {
     this.api.addUser(details).subscribe({
       next: user => { this.page.set(1); this.users.update(users => [user, ...users]); },
-      error: () => this.error.set('Could not add this user.'),
+      error: error => this.error.set(apiError(error, 'Could not add this user.')),
     });
   }
 

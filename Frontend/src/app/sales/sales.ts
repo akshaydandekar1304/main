@@ -14,6 +14,7 @@ import type { SaleOption } from './SaleOption';
 import type { SaleView } from './SaleView';
 import type { UserPredicate } from '../shared/custom-types/UserPredicate';
 import { PortalDataApi } from '../services/portal-data';
+import { apiError } from '../services/api-error';
 
 @Component({
   imports: [ActionMenu, CurrencyPipe, DatePipe, EditSales, Filter, Pagination, SalesDetails, Search, Transactions],
@@ -92,7 +93,7 @@ export class Sales {
   updateSale(sale: Sale): void {
     this.api.updateSale(sale).subscribe({
       next: saved => this.sales.update(sales => sales.map(row => row.transactionId === saved.transactionId ? saved : row)),
-      error: () => this.error.set('Could not save this sale.'),
+      error: error => this.error.set(apiError(error, 'Could not save this sale.')),
     });
   }
   saveSale(event: SubmitEvent, form: HTMLFormElement, dialog: HTMLDialogElement): void {
@@ -113,7 +114,7 @@ export class Sales {
     };
     this.api.addSale(sale).subscribe({
       next: saved => { this.sales.update(sales => [saved, ...sales]); this.page.set(1); form.reset(); dialog.close(); },
-      error: () => this.error.set('Could not add this sale.'),
+      error: error => this.error.set(apiError(error, 'Could not add this sale.')),
     });
   }
 }

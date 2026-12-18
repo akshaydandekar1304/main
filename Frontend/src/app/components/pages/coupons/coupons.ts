@@ -7,6 +7,7 @@ import type { Coupon } from './Coupon';
 import { ActionMenu } from '../../partials/action-menu/action-menu';
 import { Pagination } from '../../partials/pagination/pagination';
 import { PortalDataApi } from '../../../services/portal-data';
+import { apiError } from '../../../services/api-error';
 
 type SortField = 'id' | 'emails' | 'code' | 'expires';
 
@@ -90,7 +91,7 @@ export class Coupons {
   protected setEnabled(row: Coupon, enabled: boolean): void {
     this.api.updateCoupon({ ...row, enabled }).subscribe({
       next: saved => this.coupons.update(rows => rows.map(coupon => coupon.id === row.id ? saved : coupon)),
-      error: () => this.error.set('Could not update this coupon.'),
+      error: error => this.error.set(apiError(error, 'Could not update this coupon.')),
     });
   }
 
@@ -106,7 +107,7 @@ export class Coupons {
     const coupon = this.coupons().find(row => row.id === id);
     if (coupon) this.api.updateCoupon({ ...coupon, emails: emails.trim() }).subscribe({
       next: saved => this.coupons.update(rows => rows.map(row => row.id === id ? saved : row)),
-      error: () => this.error.set('Could not update coupon users.'),
+      error: error => this.error.set(apiError(error, 'Could not update coupon users.')),
     });
     dialog.close();
   }
@@ -176,7 +177,7 @@ export class Coupons {
         this.coupons.update(rows => editing ? rows.map(row => row.id === saved.id ? saved : row) : [...rows, saved]);
         dialog.close();
       },
-      error: () => this.error.set('Could not save this coupon. Check that its code is unique and MongoDB is running.'),
+      error: error => this.error.set(apiError(error, 'Could not save this coupon.')),
     });
   }
 }

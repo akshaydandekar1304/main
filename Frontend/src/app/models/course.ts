@@ -7,7 +7,7 @@ export interface CourseCreate {
 
 export interface ApiCourse extends CourseCreate {
   id: number;
-  educator_id: number;
+  educator_id: number | null;
   created_at: string;
   category: string;
   level: string;

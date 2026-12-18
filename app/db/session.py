@@ -6,6 +6,10 @@ database = client[settings.mongo_database]
 
 
 def ensure_indexes() -> None:
+    for user in database.portal_users.find({"handle_key": {"$exists": False}}, {"id": 1, "handle": 1}):
+        database.portal_users.update_one(
+            {"id": user["id"]}, {"$set": {"handle_key": user["handle"].casefold()}}
+        )
     for coupon in database.coupons.find({"code_key": {"$exists": False}}, {"id": 1, "code": 1}):
         database.coupons.update_one(
             {"id": coupon["id"]}, {"$set": {"code_key": coupon["code"].casefold()}}
@@ -21,6 +25,7 @@ def ensure_indexes() -> None:
     database.password_reset_tokens.create_index("expires_at", expireAfterSeconds=0)
     database.portal_users.create_index("email", unique=True)
     database.portal_users.create_index("id", unique=True)
+    database.portal_users.create_index("handle_key", unique=True)
     database.coupons.create_index("id", unique=True)
     database.coupons.create_index([("code_key", ASCENDING)], unique=True)
     database.sales.create_index("transactionId", unique=True)
