@@ -1,8 +1,9 @@
 <header class="transaction-heading">
+  @if (error()) { <p class="data-error" role="alert">{{ error() }}</p> }
   <h1 id="transactions-title">Transactions</h1>
   <div class="transaction-toolbar">
     <app-search (searchChange)="matchesSearch.set($event); page.set(1)" />
-    <app-filter [users]="customers" [salesMode]="true" (filterChange)="matchesFilters.set($event); page.set(1)" />
+    <app-filter [users]="customers()" [salesMode]="true" (filterChange)="matchesFilters.set($event); page.set(1)" />
     <button type="button" class="outline export" (click)="exportTransactions()">
       <span aria-hidden="true">⇧</span> Export
     </button>
@@ -85,7 +86,7 @@
 </div>
 
 <app-pagination [page]="page()" [pageSize]="pageSize()" [totalItems]="filtered().length"
-  [unfilteredTotal]="total" label="Transactions pagination"
+  [unfilteredTotal]="total()" label="Transactions pagination"
   (pageChange)="page.set($event)" (pageSizeChange)="pageSize.set($event); page.set(1)" />
 
 <app-transaction-details #details />

@@ -1,4 +1,5 @@
 <main class="users-page">
+  @if (error()) { <p class="data-error" role="alert">{{ error() }}</p> }
   <div class="users-heading">
     <h1 id="users-title">Users</h1>
     <div class="toolbar">

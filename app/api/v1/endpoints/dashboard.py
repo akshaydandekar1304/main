@@ -1,1 +1,117 @@
-import calendar\nfrom datetime import date, datetime, time, timedelta, timezone\nfrom typing import Literal\n\nfrom fastapi import APIRouter, Depends, HTTPException, Query\nfrom sqlalchemy import func, select\nfrom sqlalchemy.orm import Session\n\nfrom app.api.deps import get_db, require_roles\nfrom app.models.course import Course\nfrom app.models.enrollment import Enrollment, EnrollmentStatus\nfrom app.models.user import User, UserRole\nfrom app.schemas.dashboard import DashboardPoint, DashboardResponse, MetricComparison\n\nrouter = APIRouter()\n\nPeriod = Literal["daily", "weekly", "monthly", "custom"]\nAnalysis = Literal["sales", "enrollments", "courses"]\n\n\ndef _period_bounds(\n    period: Period,\n    anchor: date,\n    start_date: date | None,\n    end_date: date | None,\n) -> tuple[datetime, datetime, date, date]:\n    if period == "daily":\n        start_day, end_day = anchor, anchor\n    elif period == "weekly":\n        start_day = anchor - timedelta(days=anchor.weekday())\n        end_day = start_day + timedelta(days=6)\n    elif period == "monthly":\n        start_day = anchor.replace(day=1)\n        last_day = calendar.monthrange(anchor.year, anchor.month)[1]\n        end_day = anchor.replace(day=last_day)\n    else:\n        start_day, end_day = start_date or anchor, end_date or start_date or anchor\n\n    if start_day > end_day:\n        raise HTTPException(status_code=422, detail="start_date must be on or before end_date")\n    if (end_day - start_day).days > 366:\n        raise HTTPException(status_code=422, detail="Date range cannot exceed 367 days")\n\n    start = datetime.combine(start_day, time.min, tzinfo=timezone.utc)\n    end_exclusive = datetime.combine(end_day + timedelta(days=1), time.min, tzinfo=timezone.utc)\n    return start, end_exclusive, start_day, end_day\n\n\ndef _previous_bounds(period: Period, start_day: date, end_day: date) -> tuple[datetime, datetime]:\n    if period == "monthly":\n        previous_end = start_day - timedelta(days=1)\n        previous_start = previous_end.replace(day=1)\n    else:\n        duration = end_day - start_day + timedelta(days=1)\n        previous_end = start_day - timedelta(days=1)\n        previous_start = previous_end - duration + timedelta(days=1)\n    return (\n        datetime.combine(previous_start, time.min, tzinfo=timezone.utc),\n        datetime.combine(previous_end + timedelta(days=1), time.min, tzinfo=timezone.utc),\n    )\n\n\ndef _comparison(query, db: Session) -> int | float:\n    return db.scalar(query) or 0\n\n\n@router.get("", response_model=DashboardResponse)\ndef get_dashboard(\n    period: Period = Query("daily"),\n    analysis: Analysis = Query("sales"),\n    date_value: date = Query(default_factory=date.today, alias="date"),\n    start_date: date | None = None,\n    end_date: date | None = None,\n    current_user: User = Depends(require_roles(UserRole.ADMIN, UserRole.ORGANIZATION)),\n    db: Session = Depends(get_db),\n):\n    start, end, start_day, end_day = _period_bounds(period, date_value, start_date, end_date)\n    previous_start, previous_end = _previous_bounds(period, start_day, end_day)\n\n    organization_id = current_user.id if current_user.role == UserRole.ORGANIZATION else None\n\n    def students_between(from_date: datetime, to_date: datetime) -> int:\n        if organization_id is not None:\n            return int(_comparison(select(func.count(func.distinct(User.id)))\n                .join(Enrollment, Enrollment.student_id == User.id)\n                .join(Course, Course.id == Enrollment.course_id)\n                .where(\n                    User.role == UserRole.STUDENT,\n                    User.created_at >= from_date,\n                    User.created_at < to_date,\n                    Course.educator_id == organization_id,\n                ), db))\n        return int(_comparison(select(func.count(User.id)).where(\n            User.role == UserRole.STUDENT,\n            User.created_at >= from_date,\n            User.created_at < to_date,\n        ), db))\n\n    def enrollments_between(from_date: datetime, to_date: datetime) -> tuple[int, float]:\n        statement = select(\n            func.count(Enrollment.id),\n            func.coalesce(func.sum(Enrollment.amount), 0),\n        ).where(\n            Enrollment.status == EnrollmentStatus.COMPLETED,\n            Enrollment.created_at >= from_date,\n            Enrollment.created_at < to_date,\n        )\n        if organization_id is not None:\n            statement = statement.join(Course, Course.id == Enrollment.course_id).where(\n                Course.educator_id == organization_id\n            )\n        count, amount = db.execute(statement).one()\n        return int(count or 0), float(amount or 0)\n\n    current_sales, current_revenue = enrollments_between(start, end)\n    previous_sales, previous_revenue = enrollments_between(previous_start, previous_end)\n\n    if period == "daily":\n        bucket = func.date_trunc("hour", func.timezone("UTC", Enrollment.created_at))\n        labels = [f"{hour:02}:00" for hour in range(24)]\n        bucket_start = start\n        bucket_count = 24\n        step = timedelta(hours=1)\n    else:\n        bucket = func.date_trunc("day", func.timezone("UTC", Enrollment.created_at))\n        bucket_count = (end_day - start_day).days + 1\n        labels = [(start_day + timedelta(days=index)).strftime("%d %b") for index in range(bucket_count)]\n        bucket_start = start\n        step = timedelta(days=1)\n\n    if analysis == "courses":\n        course_bucket = func.date_trunc(\n            "hour" if period == "daily" else "day", func.timezone("UTC", Course.created_at)\n        )\n        course_filters = [Course.created_at >= start, Course.created_at < end]\n        if organization_id is not None:\n            course_filters.append(Course.educator_id == organization_id)\n        grouped = db.execute(select(\n            course_bucket,\n            func.count(Course.id),\n        ).where(*course_filters).group_by(course_bucket)).all()\n    else:\n        filters = [Enrollment.created_at >= start, Enrollment.created_at < end]\n        if organization_id is not None:\n            filters.append(Course.educator_id == organization_id)\n        if analysis == "sales":\n            filters.append(Enrollment.status == EnrollmentStatus.COMPLETED)\n        enrollments_query = select(\n            bucket,\n            func.coalesce(func.sum(Enrollment.amount), 0) if analysis == "sales"\n            else func.count(Enrollment.id),\n        ).where(*filters)\n        if organization_id is not None:\n            enrollments_query = enrollments_query.join(Course, Course.id == Enrollment.course_id)\n        grouped = db.execute(enrollments_query.group_by(bucket)).all()\n\n    values: dict[datetime, int | float] = {bucket_start + step * index: 0 for index in range(bucket_count)}\n    for timestamp, value in grouped:\n        timestamp = timestamp.replace(tzinfo=timezone.utc) if timestamp.tzinfo is None else timestamp.astimezone(timezone.utc)\n        normalized = timestamp.replace(minute=0, second=0, microsecond=0) if period == "daily" else timestamp.replace(hour=0, minute=0, second=0, microsecond=0)\n        values[normalized] = float(value or 0) if analysis == "sales" else int(value or 0)\n\n    return DashboardResponse(\n        period=period,\n        start_date=start_day,\n        end_date=end_day,\n        analysis=analysis,\n        students=MetricComparison(\n            current=students_between(start, end),\n            previous=students_between(previous_start, previous_end),\n        ),\n        sales_volume=MetricComparison(current=current_sales, previous=previous_sales),\n        revenue=MetricComparison(current=current_revenue, previous=previous_revenue),\n        chart=[DashboardPoint(label=label, value=values[bucket_start + step * index]) for index, label in enumerate(labels)],\n    )\n\n\n
+import calendar
+from datetime import date, datetime, time, timedelta, timezone
+from typing import Literal
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+
+from app.api.deps import get_db, require_roles
+from app.models.enrollment import EnrollmentStatus
+from app.models.user import User, UserRole
+from app.schemas.dashboard import DashboardPoint, DashboardResponse, MetricComparison
+
+router = APIRouter()
+Period = Literal["daily", "weekly", "monthly", "custom"]
+Analysis = Literal["sales", "enrollments", "courses"]
+
+
+def _period_bounds(period: Period, anchor: date, start_date: date | None, end_date: date | None):
+    if period == "daily":
+        start_day = end_day = anchor
+    elif period == "weekly":
+        start_day = anchor - timedelta(days=anchor.weekday())
+        end_day = start_day + timedelta(days=6)
+    elif period == "monthly":
+        start_day = anchor.replace(day=1)
+        end_day = anchor.replace(day=calendar.monthrange(anchor.year, anchor.month)[1])
+    else:
+        start_day, end_day = start_date or anchor, end_date or start_date or anchor
+    if start_day > end_day:
+        raise HTTPException(status_code=422, detail="start_date must be on or before end_date")
+    if (end_day - start_day).days > 366:
+        raise HTTPException(status_code=422, detail="Date range cannot exceed 367 days")
+    start = datetime.combine(start_day, time.min, tzinfo=timezone.utc)
+    end = datetime.combine(end_day + timedelta(days=1), time.min, tzinfo=timezone.utc)
+    return start, end, start_day, end_day
+
+
+def _previous_bounds(period: Period, start_day: date, end_day: date):
+    if period == "monthly":
+        previous_end = start_day - timedelta(days=1)
+        previous_start = previous_end.replace(day=1)
+    else:
+        duration = end_day - start_day + timedelta(days=1)
+        previous_end = start_day - timedelta(days=1)
+        previous_start = previous_end - duration + timedelta(days=1)
+    return (datetime.combine(previous_start, time.min, tzinfo=timezone.utc),
+            datetime.combine(previous_end + timedelta(days=1), time.min, tzinfo=timezone.utc))
+
+
+def _time_query(start: datetime, end: datetime, **extra):
+    return {**extra, "created_at": {"$gte": start, "$lt": end}}
+
+
+@router.get("", response_model=DashboardResponse)
+def get_dashboard(period: Period = Query("daily"), analysis: Analysis = Query("sales"),
+    date_value: date = Query(default_factory=date.today, alias="date"), start_date: date | None = None,
+    end_date: date | None = None,
+    current_user: User = Depends(require_roles(UserRole.ADMIN, UserRole.ORGANIZATION)), db=Depends(get_db)):
+    start, end, start_day, end_day = _period_bounds(period, date_value, start_date, end_date)
+    previous_start, previous_end = _previous_bounds(period, start_day, end_day)
+    is_org = current_user.role == UserRole.ORGANIZATION
+    owned_course_ids = [row["id"] for row in db.courses.find({"educator_id": current_user.id}, {"id": 1})]
+
+    def students_between(from_date, to_date):
+        query = {"role": UserRole.STUDENT.value, "created_at": {"$gte": from_date, "$lt": to_date}}
+        if not is_org:
+            return db.users.count_documents(query)
+        matched = set()
+        for enrollment in db.enrollments.find({"course_id": {"$in": owned_course_ids}}):
+            user = db.users.find_one({"id": enrollment["student_id"], **query}, {"id": 1})
+            if user:
+                matched.add(user["id"])
+        return len(matched)
+
+    def enrollments_between(from_date, to_date):
+        query = _time_query(from_date, to_date, status=EnrollmentStatus.COMPLETED.value)
+        if is_org:
+            query["course_id"] = {"$in": owned_course_ids}
+        rows = list(db.enrollments.find(query, {"amount": 1}))
+        return len(rows), sum(float(row.get("amount", 0)) for row in rows)
+
+    sales, revenue = enrollments_between(start, end)
+    old_sales, old_revenue = enrollments_between(previous_start, previous_end)
+    interval = timedelta(hours=1) if period == "daily" else timedelta(days=1)
+    bucket_count = 24 if period == "daily" else (end_day - start_day).days + 1
+    labels = ([f"{hour:02}:00" for hour in range(24)] if period == "daily" else
+              [(start_day + timedelta(days=i)).strftime("%d %b") for i in range(bucket_count)])
+    bucket_start = start
+    values = [0] * bucket_count
+
+    if analysis == "courses":
+        query = _time_query(start, end)
+        if is_org:
+            query["educator_id"] = current_user.id
+        rows = db.courses.find(query, {"created_at": 1})
+        metric = lambda row: 1
+    else:
+        query = _time_query(start, end)
+        if is_org:
+            query["course_id"] = {"$in": owned_course_ids}
+        if analysis == "sales":
+            query["status"] = EnrollmentStatus.COMPLETED.value
+        rows = db.enrollments.find(query, {"created_at": 1, "amount": 1})
+        metric = (lambda row: float(row.get("amount", 0))) if analysis == "sales" else (lambda row: 1)
+
+    for row in rows:
+        created = row["created_at"]
+        if created.tzinfo is None:
+            created = created.replace(tzinfo=timezone.utc)
+        offset = int((created - bucket_start).total_seconds() // interval.total_seconds())
+        if 0 <= offset < bucket_count:
+            values[offset] += metric(row)
+
+    return DashboardResponse(period=period, start_date=start_day, end_date=end_day, analysis=analysis,
+        students=MetricComparison(current=students_between(start, end), previous=students_between(previous_start, previous_end)),
+        sales_volume=MetricComparison(current=sales, previous=old_sales),
+        revenue=MetricComparison(current=revenue, previous=old_revenue),
+        chart=[DashboardPoint(label=label, value=values[index]) for index, label in enumerate(labels)])

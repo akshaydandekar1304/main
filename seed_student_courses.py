@@ -1,11 +1,8 @@
-"""Idempotently seed the student-facing catalog with demo courses."""
-from sqlalchemy import select
-
-from app.db.session import SessionLocal
-# Import the metadata module first; it registers all ORM models for this app.
-import app.db.base  # noqa: F401,E402
-from app.models.course import Course, CourseType
-from app.models.user import User, UserRole
+"""Idempotently seed MongoDB with the student-facing course catalog."""
+from app.db.documents import next_id, now_utc
+from app.db.session import database
+from app.models.course import CourseType
+from app.models.user import UserRole
 
 
 COURSES = [
@@ -21,27 +18,29 @@ COURSES = [
 
 
 def seed() -> None:
-    with SessionLocal() as db:
-        educator = db.scalar(select(User).where(User.role == UserRole.ADMIN).order_by(User.id))
-        if educator is None:
-            educator = db.scalar(select(User).order_by(User.id))
-        if educator is None:
-            raise RuntimeError("Create an admin or educator account before seeding demo courses.")
+    database.client.admin.command("ping")
+    educator = database.users.find_one({"role": UserRole.ADMIN.value}, sort=[("id", 1)])
+    if educator is None:
+        educator = database.users.find_one({"role": {"$in": [UserRole.EDUCATOR.value, UserRole.ORGANIZATION.value]}}, sort=[("id", 1)])
+    if educator is None:
+        raise RuntimeError("Create an educator or organization account before seeding demo courses.")
 
-        created = 0
-        updated = 0
-        for values in COURSES:
-            course = db.scalar(select(Course).where(Course.title == values["title"]))
-            if course is None:
-                course = Course(**values, educator_id=educator.id)
-                db.add(course)
-                created += 1
-            else:
-                for key, value in values.items():
-                    setattr(course, key, value)
-                updated += 1
-        db.commit()
-        print(f"Student catalog ready: {created} added, {updated} already present/updated.")
+    created = updated = 0
+    last_course = database.courses.find_one({}, {"id": 1}, sort=[("id", -1)])
+    if last_course:
+        database.counters.update_one({"_id": "courses"}, {"$max": {"value": last_course["id"]}}, upsert=True)
+    for values in COURSES:
+        document = {**values, "course_type": values["course_type"].value,
+                    "price": float(values["price"]), "rating": float(values["rating"]),
+                    "educator_id": educator["id"]}
+        existing = database.courses.find_one({"title": values["title"]})
+        if existing is None:
+            database.courses.insert_one({**document, "id": next_id("courses"), "created_at": now_utc()})
+            created += 1
+        else:
+            database.courses.update_one({"id": existing["id"]}, {"$set": document})
+            updated += 1
+    print(f"Student catalog ready: {created} added, {updated} already present/updated.")
 
 
 if __name__ == "__main__":
