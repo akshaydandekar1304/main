@@ -1,17 +1,23 @@
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
-from sqlalchemy import text
 from app.core.config import settings
-from app.db.base import Base
-from app.db.session import engine
+from app.db.session import client, database, ensure_indexes
+from app.db.seed_portal_demo import seed_portal_demo
 from app.api.v1.api import api_router
+from seed_student_courses import seed as seed_student_courses
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Convenient for local learning. Use Alembic migrations in production.
-    Base.metadata.create_all(bind=engine)
-    yield
+    client.admin.command("ping")
+    seed_portal_demo()
+    ensure_indexes()
+    seed_student_courses()
+    app.state.database = database
+    try:
+        yield
+    finally:
+        client.close()
 
 
 app = FastAPI(
@@ -36,6 +42,5 @@ def health():
 
 @app.get("/health/database", tags=["Health"])
 def database_health():
-    with engine.connect() as connection:
-        connection.execute(text("SELECT 1"))
-    return {"database": "connected"}
+    client.admin.command("ping")
+    return {"status": "connected", "database": settings.mongo_database}

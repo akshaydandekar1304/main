@@ -1,0 +1,18 @@
+<form class="search-form" (submit)="submitSearch($event, query.value)">
+  <button type="button" class="field-trigger" popovertarget="user-search-fields"
+    [attr.aria-label]="'Search field: ' + selectedField().label">
+    {{ selectedField().label }} <span class="caret" aria-hidden="true"></span>
+  </button>
+  <div #picker id="user-search-fields" class="field-picker" popover role="group" aria-label="Search fields">
+    @for (field of fields; track field.key) {
+      <button type="button" class="field-option" [attr.aria-pressed]="selectedField() === field"
+        (click)="selectField(field, picker, query)">
+        {{ field.label }}
+        @if (selectedField() === field) {
+          <span class="checkmark" aria-hidden="true"></span>
+        }
+      </button>
+    }
+  </div>
+  <input #query type="search" placeholder="Press enter to search" aria-label="Search users" />
+</form>

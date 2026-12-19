@@ -1,0 +1,101 @@
+<main class="users-page">
+  @if (error()) { <p class="data-error" role="alert">{{ error() }}</p> }
+  <div class="users-heading">
+    <h1 id="users-title">Users</h1>
+    <div class="toolbar">
+      <app-search (searchChange)="matchesSearch.set($event); page.set(1)" />
+      <app-filter [users]="users()" (filterChange)="matchesFilters.set($event); page.set(1)" />
+      <button type="button" class="control" (click)="exportUsers()">
+        <span aria-hidden="true">⇧</span> Export
+      </button>
+      <button type="button" class="control primary" aria-haspopup="dialog" (click)="addUserDialog.open()">Add New</button>
+    </div>
+  </div>
+
+  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="users-title">
+    <table aria-labelledby="users-title">
+      <thead>
+        <tr>
+          <th scope="col" [attr.aria-sort]="sortDirection('id')">
+            <button type="button" (click)="sortBy('id')">S. No. <span aria-hidden="true">↕</span></button>
+          </th>
+          <th scope="col" [attr.aria-sort]="sortDirection('name')">
+            <button type="button" (click)="sortBy('name')">User Details <span aria-hidden="true">↕</span></button>
+          </th>
+          <th scope="col">Location</th>
+          <th scope="col" [attr.aria-sort]="sortDirection('joined')">
+            <button type="button" (click)="sortBy('joined')">Date and Time <span aria-hidden="true">↕</span></button>
+          </th>
+          <th scope="col">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (user of pagedUsers(); track user.id) {
+          <tr>
+            <td>{{ user.id }}</td>
+            <td>
+              <div class="user-details">
+                <span class="avatar" aria-hidden="true">{{ user.name.charAt(0).toUpperCase() }}</span>
+                <div class="user-contact">
+                  <strong>{{ user.name }}</strong>
+                  <span>{{ user.email }}</span>
+                  <span>{{ user.phone }}</span>
+                  <span>{{ user.handle }}</span>
+                </div>
+              </div>
+            </td>
+            <td><strong>State:</strong> {{ user.state || 'Not provided' }}</td>
+            <td><time [attr.datetime]="user.joined">{{ user.joined | date:'hh:mm a, d MMM yyyy':'+0530' }}</time></td>
+            <td>
+              <app-action-menu #rowMenu [menuId]="'user-actions-' + user.id" [label]="'Actions for ' + user.name">
+                @for (group of actionGroups; track $index) {
+                  <div class="action-group">
+                    @for (item of group; track item.label) {
+                      @if (item.action === 'enabled') {
+                        <label class="menu-action">
+                          <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="actionIcons[item.icon]" /></svg>
+                          {{ item.label }}
+                          <input #enabledSwitch type="checkbox" role="switch" class="enabled-switch"
+                            [checked]="user.enabled !== false"
+                            (change)="setUserEnabled(user.id, enabledSwitch.checked)" />
+                        </label>
+                      } @else {
+                        <button class="menu-action" type="button" [disabled]="item.action !== 'details'"
+                          (click)="rowMenu.close(); selectedUser.set(user); details.showModal()">
+                          <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="actionIcons[item.icon]" /></svg>
+                          {{ item.label }}
+                        </button>
+                      }
+                    }
+                  </div>
+                }
+              </app-action-menu>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td class="empty" colspan="5">No users match your search or filters.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <app-pagination [page]="page()" [pageSize]="pageSize()" [totalItems]="visibleUsers().length"
+    label="Users pagination" (pageChange)="page.set($event)" (pageSizeChange)="setPageSize($event)" />
+
+  <app-add-new-user #addUserDialog [existingHandles]="userHandles()" (userAdded)="addUser($event)" />
+
+  <dialog #details aria-labelledby="user-details-title">
+    <form method="dialog">
+      @if (selectedUser(); as user) {
+        <h2 id="user-details-title">{{ user.name }}</h2>
+        <div class="user-contact">
+          <span>{{ user.email }}</span>
+          <span>{{ user.phone }}</span>
+          <span>{{ user.handle }}</span>
+          <span>{{ user.state || 'Not provided' }}</span>
+        </div>
+      }
+      <button type="submit" class="control">Close</button>
+    </form>
+  </dialog>
+</main>

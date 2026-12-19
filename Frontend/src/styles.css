@@ -1,0 +1,23 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-width: 320px;
+  min-height: 100%;
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+body {
+  color: #202020;
+  background: #fff;
+}
+.data-error {
+  color: #9b1c1c;
+  background: #fff1f1;
+  border: 1px solid #f0b4b4;
+  border-radius: 0.5rem;
+  padding: 0.75rem 1rem;
+}

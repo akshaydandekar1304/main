@@ -1,107 +1,66 @@
-# EduConnect Backend
+# EduConnect
 
-A starter backend for a multi-educator coaching platform built with FastAPI, PostgreSQL, SQLAlchemy 2, and `uv`.
-
-## Included
-- Modular project structure
-- User registration and JWT login
-- Student / educator / admin roles
-- Educator-only course creation
-- Public course listing and course details
-- PostgreSQL health check
-- Environment-based configuration
-
-> This is a development starter, not a production-hardened deployment. Before production, add Alembic migrations, refresh-token/session management, rate limiting, email verification, payment-provider integration, audit logging, and stronger admin provisioning.
+EduConnect is a FastAPI backend with an Angular portal. Users, courses, enrollments, password reset tokens, analytics, and portal records are stored in MongoDB.
 
 ## Requirements
+
 - Python 3.12+
-- PostgreSQL 15+
+- Node.js and npm
+- MongoDB Community Server
 - `uv`
 
-## 1. Create the database
-In pgAdmin or `psql`, create a database named `educonnect`.
-For local development, you can use the PostgreSQL `postgres` user, but a separate least-privilege application user is recommended.
+## Start MongoDB
 
-Example SQL:
-```sql
-CREATE USER educonnect_app WITH PASSWORD 'choose-a-local-password';
-CREATE DATABASE educonnect OWNER educonnect_app;
-```
+On Windows, MongoDB Community Server runs as a Windows service. Check that it is running:
 
-## 2. Configure environment
-Copy `.env.example` to `.env` and update `DATABASE_URL` and `SECRET_KEY`.
-
-Example:
-```env
-DATABASE_URL=postgresql+psycopg://educonnect_app:choose-a-local-password@localhost:5432/educonnect
-SECRET_KEY=replace-with-a-long-random-secret
-```
-
-If your database password contains special URL characters (such as `@`, `/`, or `:`), URL-encode them in the connection string.
-
-## 3. Install dependencies
-From the project root:
 ```powershell
+Get-Service MongoDB
+```
+
+If it is stopped, start PowerShell as Administrator and run `Start-Service MongoDB`.
+
+## Configure and run the API
+
+From the backend project directory (`main-Pratik`):
+
+```powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 uv sync
-```
-
-## 4. Start the API
-```powershell
 uv run uvicorn app.main:app --reload
 ```
 
-Open:
-- Swagger UI: http://127.0.0.1:8000/docs
-- ReDoc: http://127.0.0.1:8000/redoc
-- Health: http://127.0.0.1:8000/health
-- Database health: http://127.0.0.1:8000/health/database
+The defaults connect to `mongodb://127.0.0.1:27017` and create/use the `educonnect` database. Set `SECRET_KEY` in `.env` before using the app beyond local development. On API startup, MongoDB indexes are created and demo records are inserted once into the portal collections and course catalog. The UI reads and updates records through the API; it does not use these fixture lists directly. The course catalog includes UPSC ESE 2027 mock courses. The course seeder only inserts missing titles, so later app starts do not overwrite MongoDB edits.
 
-## 5. Test the basic flow
-1. `POST /api/v1/auth/register` with a student or educator role.
-2. `POST /api/v1/auth/login` with the same email and password.
-3. Copy `access_token` from the response.
-4. Click **Authorize** in Swagger and enter the token (Swagger's OAuth2 password flow uses the login endpoint).
-5. Call `GET /api/v1/auth/me`.
-6. Register an educator, log in as that educator, then call `POST /api/v1/courses`.
+API docs: <http://127.0.0.1:8000/docs>
 
-Registration intentionally does not permit public creation of admin users.
+## Run the Angular frontend
 
-## Project structure
-```text
-educonnect-backend/
-├── app/
-│   ├── api/
-│   │   ├── deps.py
-│   │   └── v1/
-│   │       ├── api.py
-│   │       └── endpoints/
-│   │           ├── auth.py
-│   │           └── courses.py
-│   ├── core/
-│   │   ├── config.py
-│   │   └── security.py
-│   ├── db/
-│   │   ├── base.py
-│   │   └── session.py
-│   ├── models/
-│   │   ├── course.py
-│   │   └── user.py
-│   ├── schemas/
-│   │   ├── auth.py
-│   │   ├── course.py
-│   │   └── user.py
-│   └── main.py
-├── tests/
-├── .env.example
-├── .gitignore
-├── pyproject.toml
-└── README.md
+In another terminal:
+
+```powershell
+cd Frontend
+npm.cmd install
+npm.cmd start
 ```
 
-## Important security notes
-- Never commit `.env`; it is ignored by Git.
-- Change `SECRET_KEY` to a long random value.
-- Do not store payment card numbers or CVV.
-- Keep future S3 buckets private. Use short-lived presigned URLs for uploads/downloads.
-- Do not expose admin registration publicly.
-- Use Alembic migrations instead of relying on `create_all` for production schema changes.
+Open <http://localhost:4200>. The development proxy forwards `/api` requests to FastAPI.
+
+## Main MongoDB collections
+
+- `users`: login accounts and organization profiles
+- `courses`, `enrollments`: the learning catalog and student enrollment data
+- `password_reset_tokens`: expiring one-time reset tokens
+- `portal_users`, `sales`, `transactions`, `coupons`: portal management screens
+- `counters`: integer IDs used by the API
+
+The portal endpoints require an administrator or organization account. For local use, register an organization account at `/register`, then sign in at `/login`. Public registration cannot create an administrator account.
+
+## Existing PostgreSQL data
+
+Changing `MONGO_URI` does not copy records out of a previous PostgreSQL database. Back up and migrate any existing PostgreSQL users, courses, enrollments, and reset tokens before switching a populated installation to MongoDB.
+
+## Password reset email
+
+For local development, leave `MAIL_HOST` empty; the backend logs a reset link and includes it in the response. For email delivery, set `FRONTEND_BASE_URL`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM`, and `MAIL_STARTTLS` in `.env`.
+
+Never commit `.env`. Do not store payment card numbers or CVV in MongoDB.

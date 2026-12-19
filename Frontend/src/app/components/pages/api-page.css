@@ -1,0 +1,16 @@
+main { padding: 22px; color: #202020; }
+h1 { margin: 0 0 18px; font-size: 22px; font-weight: 500; }
+h2 { margin: 16px 0 8px; font-size: 18px; }
+h3 { margin: 0; font-size: 16px; }
+form, section { max-width: 42rem; padding: 18px; margin-block: 14px; border: 1px solid #ddd; border-radius: 11px; background: #fff; }
+form, label { display: grid; gap: 10px; }
+form { max-width: 32rem; }
+form h2, form p { margin: 0; }
+.actions, .course { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.course h3 { flex: 1 1 16rem; }
+input, select, textarea, button { font: inherit; color: inherit; background: #fff; border: 1px solid #ccc; border-radius: 8px; padding: 9px 12px; }
+button { justify-self: start; }
+button:not(:disabled) { cursor: pointer; }
+button:not(:disabled):hover { background: #f3f3f3; }
+button:disabled { opacity: .65; }
+.error { color: #a11c2f; }
