@@ -4,6 +4,7 @@
   grid-template-columns: 1.08fr 1fr;
   background: #faf9f6;
   color: #182522;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 .brand-panel {
@@ -29,7 +30,8 @@
 
 .headline {
   margin: 0;
-  font-family: Georgia, serif;
+  font-family: inherit;
+  font-weight: 700;
   font-size: clamp(38px, 6vw, 108px);
   line-height: 1.03;
   letter-spacing: -0.06em;
@@ -58,6 +60,7 @@
 h1 {
   margin: 0;
   font-size: clamp(28px, 3vw, 44px);
+  font-weight: 680;
   letter-spacing: -0.045em;
 }
 
@@ -143,6 +146,25 @@ input {
 .error {
   margin: 0;
   color: #a12222;
+}
+
+.auth-links {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  margin-top: -4px;
+  font-size: 14px;
+}
+
+.auth-links a {
+  color: #1a5b49;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.auth-links a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 @media (max-width: 720px) {

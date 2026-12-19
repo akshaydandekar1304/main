@@ -1,30 +1,36 @@
-﻿import { Injectable, signal } from '@angular/core';
-
-const demoInstitutions = [
-  { id: 'hornbill', name: 'Hornbill Institute', loginId: '4006459', password: 'Kakora@123' },
-  { id: 'satyendra-pat', name: 'Satyendra PAT institution', loginId: '4006459', password: '12345' },
-];
+import { inject, Injectable, signal } from '@angular/core';
+import { catchError, map, of } from 'rxjs';
+import { Auth } from '../services/auth';
 
 @Injectable({ providedIn: 'root' })
 export class InstitutionAuth {
-  private readonly session = signal<{ id: string; name: string } | null>(null);
+  private readonly auth = inject(Auth);
+  private readonly session = signal<{ id: string; name: string } | null>(this.restorePortalSession());
   readonly institution = this.session.asReadonly();
 
-  signIn(loginId: string, password: string): boolean {
-    const match = demoInstitutions.find(institution =>
-      institution.loginId === loginId.trim() &&
-      institution.password === password
+  signIn(email: string, password: string) {
+    return this.auth.login({ email: email.trim().toLowerCase(), password }).pipe(
+      map(user => {
+        if (user.role === 'student') return 'student' as const;
+        if (user.role !== 'admin' && user.role !== 'organization') {
+          return 'account' as const;
+        }
+        this.session.set({ id: String(user.id), name: user.organization_name || user.name });
+        return 'portal' as const;
+      }),
+      catchError(() => of(false)),
     );
-
-    if (!match) {
-      return false;
-    }
-
-    this.session.set({ id: match.id, name: match.name });
-    return true;
   }
 
   signOut(): void {
     this.session.set(null);
+    this.auth.logout();
+  }
+
+  private restorePortalSession(): { id: string; name: string } | null {
+    const user = this.auth.user();
+    return user && (user.role === 'admin' || user.role === 'organization')
+      ? { id: String(user.id), name: user.organization_name || user.name }
+      : null;
   }
 }

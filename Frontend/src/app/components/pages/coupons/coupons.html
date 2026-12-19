@@ -1,4 +1,5 @@
 <main class="coupons-page">
+  @if (error()) { <p class="data-error" role="alert">{{ error() }}</p> }
   <header>
     <h1 id="coupons-title">Coupons</h1>
     <div class="toolbar">

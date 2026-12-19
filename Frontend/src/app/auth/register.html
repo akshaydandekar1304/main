@@ -1,0 +1,55 @@
+<main class="auth-page">
+  <section class="auth-card" aria-labelledby="register-title">
+    <a class="auth-brand" routerLink="/login" aria-label="Banana Chimp sign in">
+      <img src="/icons/BananaChimp.svg" alt="" width="38" height="38" />
+      <span>Banana Chimp</span>
+    </a>
+
+    <header class="auth-heading">
+      <h1 id="register-title">Create your account</h1>
+      <p>Choose how you will use EduConnect.</p>
+    </header>
+
+    <div class="account-tabs" role="tablist" aria-label="Account type">
+      <button id="student-tab" type="button" role="tab" [attr.aria-selected]="role() === 'student'"
+        [class.active]="role() === 'student'" aria-controls="registration-panel"
+        (click)="selectRole('student')">Student</button>
+      <button id="organization-tab" type="button" role="tab" [attr.aria-selected]="role() === 'organization'"
+        [class.active]="role() === 'organization'" aria-controls="registration-panel"
+        (click)="selectRole('organization')">Organization</button>
+    </div>
+
+    <form id="registration-panel" role="tabpanel"
+      [attr.aria-labelledby]="role() === 'student' ? 'student-tab' : 'organization-tab'"
+      #registrationForm (submit)="submit($event, registrationForm)">
+      @if (role() === 'organization') {
+        <label>Organization name
+          <input name="organizationName" required minlength="2" maxlength="160" autocomplete="organization" />
+        </label>
+        <label>Contact name
+          <input name="name" required minlength="2" maxlength="100" autocomplete="name" />
+        </label>
+      } @else {
+        <label>Full name
+          <input name="name" required minlength="2" maxlength="100" autocomplete="name" />
+        </label>
+      }
+      <label>Email address
+        <input name="email" type="email" required autocomplete="email" />
+      </label>
+      <label>Password
+        <input name="password" type="password" required minlength="8" maxlength="128" autocomplete="new-password" />
+        <span class="field-hint">Use at least 8 characters.</span>
+      </label>
+
+      @if (error()) { <p class="auth-error" role="alert">{{ error() }}</p> }
+      @if (notice()) { <p class="auth-notice" role="status">{{ notice() }}</p> }
+
+      <button class="auth-primary" type="submit" [disabled]="pending()">
+        {{ pending() ? 'Creating account...' : 'Create ' + (role() === 'student' ? 'student' : 'organization') + ' account' }}
+      </button>
+    </form>
+
+    <p class="auth-footer">Already have an account? <a routerLink="/login">Sign in</a></p>
+  </section>
+</main>

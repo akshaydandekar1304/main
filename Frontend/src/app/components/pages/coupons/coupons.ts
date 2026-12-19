@@ -1,22 +1,15 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, linkedSignal, signal } from '@angular/core';
+import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { actionIcons } from '../../../shared/action-icons';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map, timer } from 'rxjs';
 import type { Coupon } from './Coupon';
 import { ActionMenu } from '../../partials/action-menu/action-menu';
 import { Pagination } from '../../partials/pagination/pagination';
+import { PortalDataApi } from '../../../services/portal-data';
+import { apiError } from '../../../services/api-error';
 
 type SortField = 'id' | 'emails' | 'code' | 'expires';
-
-const assam = 'Assam PSC: Forest Ranger (FRO) / Soil Conservation';
-const samples: Coupon[] = [
-  { id: 1, emails: '', discount: 80, kind: 'percent', products: 'UPSC IFoS (Main) 2027, CGPSC Forest 2027, MPPSC Forest 2026', code: 'HORNBILL2026IFOSACTION', affiliateUrl: '', expires: '2026-12-30T00:00:00' },
-  { id: 2, emails: '', discount: 80, kind: 'percent', products: 'अरण्य GS Batch 2027', code: 'HORNBILL2027GS', affiliateUrl: '', expires: '2026-12-30T00:00:00' },
-  { id: 3, emails: '', discount: 11000, kind: 'fixed', products: 'MPPSC Forest 2026 – Eklabya Batch', code: 'RISEACADEMY2026OFFLINE', affiliateUrl: '', expires: '2026-06-30T00:00:00' },
-  { id: 4, emails: '', discount: 80, kind: 'percent', products: assam, code: 'PayHORNBILL30Action', affiliateUrl: '', expires: '2026-10-30T00:00:00' },
-  { id: 5, emails: '', discount: 70, kind: 'percent', products: assam, code: 'PAY_HORNBILL_@_2026_ACTION', affiliateUrl: '', expires: '2026-10-13T00:00:00' },
-];
 
 @Component({
   imports: [ActionMenu, DatePipe, Pagination],
@@ -25,9 +18,10 @@ const samples: Coupon[] = [
   styleUrls: ['../../../sales/sales-table.css', './coupons.css'],
 })
 export class Coupons {
+  private readonly api = inject(PortalDataApi);
   protected readonly actionIcons = actionIcons;
   protected readonly actionTarget = signal<Coupon | null>(null);
-  protected readonly coupons = signal(samples);
+  protected readonly coupons = signal<Coupon[]>([]);
   protected readonly query = signal('');
   protected readonly status = signal('');
   protected readonly sort = signal<{ field: SortField; ascending: boolean }>({ field: 'id', ascending: true });
@@ -37,6 +31,10 @@ export class Coupons {
   protected readonly editing = signal<Coupon | null>(null);
   protected readonly affiliate = signal<Coupon | null>(null);
   protected readonly error = signal('');
+
+  constructor() {
+    this.api.coupons().subscribe({ next: rows => this.coupons.set(rows), error: () => this.error.set('Could not load coupons from MongoDB.') });
+  }
 
   protected readonly filtered = computed(() => {
     const query = this.query().trim().toLowerCase();
@@ -91,7 +89,10 @@ export class Coupons {
   }
 
   protected setEnabled(row: Coupon, enabled: boolean): void {
-    this.coupons.update(rows => rows.map(coupon => coupon.id === row.id ? { ...coupon, enabled } : coupon));
+    this.api.updateCoupon({ ...row, enabled }).subscribe({
+      next: saved => this.coupons.update(rows => rows.map(coupon => coupon.id === row.id ? saved : coupon)),
+      error: error => this.error.set(apiError(error, 'Could not update this coupon.')),
+    });
   }
 
   protected openUserEditor(row: Coupon, field: HTMLInputElement, dialog: HTMLDialogElement): void {
@@ -103,14 +104,21 @@ export class Coupons {
   protected saveUsers(event: SubmitEvent, emails: string, dialog: HTMLDialogElement): void {
     event.preventDefault();
     const id = this.actionTarget()?.id;
-    this.coupons.update(rows => rows.map(row => row.id === id ? { ...row, emails: emails.trim() } : row));
+    const coupon = this.coupons().find(row => row.id === id);
+    if (coupon) this.api.updateCoupon({ ...coupon, emails: emails.trim() }).subscribe({
+      next: saved => this.coupons.update(rows => rows.map(row => row.id === id ? saved : row)),
+      error: error => this.error.set(apiError(error, 'Could not update coupon users.')),
+    });
     dialog.close();
   }
 
   protected deleteCoupon(dialog: HTMLDialogElement): void {
     const id = this.actionTarget()?.id;
-    this.coupons.update(rows => rows.filter(row => row.id !== id));
-    dialog.close();
+    if (id === undefined) return;
+    this.api.deleteCoupon(id).subscribe({
+      next: () => { this.coupons.update(rows => rows.filter(row => row.id !== id)); dialog.close(); },
+      error: () => this.error.set('Could not delete this coupon.'),
+    });
   }
 
   protected openEditor(row: Coupon | null, form: HTMLFormElement, dialog: HTMLDialogElement, copy = false): void {
@@ -157,14 +165,19 @@ export class Coupons {
       return;
     }
 
-    const coupon: Coupon = {
-      id: editing?.id ?? Math.max(0, ...this.coupons().map(row => row.id)) + 1,
+    const coupon: Omit<Coupon, 'id'> = {
       enabled: editing?.enabled ?? true,
       showCountdown: fields.has('showCountdown'),
       code, products, discount, kind, affiliateUrl, emails: read('emails'),
       expires: read('expires').length === 16 ? read('expires') + ':00' : read('expires'),
     };
-    this.coupons.update(rows => editing ? rows.map(row => row.id === coupon.id ? coupon : row) : [...rows, coupon]);
-    dialog.close();
+    const request = editing ? this.api.updateCoupon({ ...coupon, id: editing.id }) : this.api.addCoupon(coupon);
+    request.subscribe({
+      next: saved => {
+        this.coupons.update(rows => editing ? rows.map(row => row.id === saved.id ? saved : row) : [...rows, saved]);
+        dialog.close();
+      },
+      error: error => this.error.set(apiError(error, 'Could not save this coupon.')),
+    });
   }
 }

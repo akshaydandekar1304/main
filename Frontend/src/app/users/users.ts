@@ -1,6 +1,6 @@
 import { ActionMenu } from '../components/partials/action-menu/action-menu';
 import { DatePipe } from '@angular/common';
-import { Component, computed, linkedSignal, signal } from '@angular/core';
+import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import type { SortField } from './SortField';
 import type { NewUserDetails } from './NewUserDetails';
 import type { UserSort } from './UserSort';
@@ -13,14 +13,8 @@ import { Filter } from '../components/partials/filter/filter';
 import { Pagination } from '../components/partials/pagination/pagination';
 import { Search } from '../components/partials/search/search';
 import type { UserRow } from '../shared/interfaces/UserRow';
-
-const sampleUsers: UserRow[] = [
-  { id: 13048, name: 'Sam Kapoor', email: 'sam@example.com', phone: '5550101', handle: '@sam', state: 'Madhya Pradesh', joined: '2026-11-29T14:11:00+05:30', referralCredits: 20, otpVerified: true },
-  { id: 13047, name: 'Chandra Rao', email: 'chandra@example.com', phone: '5550102', handle: '@chandra', state: 'Madhya Pradesh', joined: '2026-11-29T11:34:00+05:30' },
-  { id: 13046, name: 'Asha Verma', email: 'asha@example.com', phone: '5550103', handle: '@asha', state: 'Madhya Pradesh', joined: '2026-11-28T14:53:00+05:30' },
-  { id: 13045, name: 'Sanjay Mehta', email: 'sanjay@example.com', phone: '5550104', handle: '@sanjay', state: 'Chhattisgarh', joined: '2026-11-28T08:22:00+05:30', type: 'staff', otpVerified: true },
-  { id: 13044, name: 'Vidya Shah', email: 'vidya@example.com', phone: '5550105', handle: '@vidya', state: 'Madhya Pradesh', joined: '2026-11-28T00:25:00+05:30' },
-];
+import { PortalDataApi } from '../services/portal-data';
+import { apiError } from '../services/api-error';
 
 @Component({
   imports: [ActionMenu, AddNewUser, DatePipe, Filter, Pagination, Search],
@@ -29,7 +23,9 @@ const sampleUsers: UserRow[] = [
   templateUrl: './users.html',
 })
 export class Users {
-  readonly users = signal(sampleUsers);
+  private readonly api = inject(PortalDataApi);
+  readonly users = signal<UserRow[]>([]);
+  readonly error = signal('');
   readonly userHandles = computed(() => this.users().map(user => user.handle));
   readonly matchesSearch = signal<UserPredicate>(() => true);
   readonly matchesFilters = signal<UserPredicate>(() => true);
@@ -80,6 +76,10 @@ export class Users {
     return this.visibleUsers().slice(start, start + size);
   });
 
+  constructor() {
+    this.api.users().subscribe({ next: rows => this.users.set(rows), error: () => this.error.set('Could not load users from MongoDB.') });
+  }
+
   setPageSize(size: number): void {
     this.pageSize.set(size);
     this.page.set(1);
@@ -91,7 +91,10 @@ export class Users {
   }
 
   setUserEnabled(id: number, enabled: boolean): void {
-    this.users.update(users => users.map(user => user.id === id ? { ...user, enabled } : user));
+    this.api.updateUser(id, { enabled }).subscribe({
+      next: updated => this.users.update(users => users.map(user => user.id === id ? updated : user)),
+      error: error => this.error.set(apiError(error, 'Could not save this user setting.')),
+    });
   }
 
   sortDirection(field: SortField): 'ascending' | 'descending' | null {
@@ -100,13 +103,10 @@ export class Users {
   }
 
   addUser(details: NewUserDetails): void {
-    this.page.set(1);
-    this.users.update(users => [{
-      ...details,
-      id: users.reduce((max, user) => Math.max(max, user.id), 0) + 1,
-      state: '',
-      joined: new Date().toISOString(),
-    }, ...users]);
+    this.api.addUser(details).subscribe({
+      next: user => { this.page.set(1); this.users.update(users => [user, ...users]); },
+      error: error => this.error.set(apiError(error, 'Could not add this user.')),
+    });
   }
 
   exportUsers(): void {

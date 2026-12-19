@@ -19,7 +19,7 @@ export class EditSales {
   protected readonly productType = signal('');
   protected readonly customerError = signal('');
   protected readonly types = computed(() =>
-    [...new Set(['Batches', 'Test Series', ...this.sales().map(sale => sale.type)])],
+    [...new Set(this.sales().map(sale => sale.type))],
   );
   protected readonly products = computed(() =>
     [...new Set(this.sales().filter(sale => sale.type === this.productType()).map(sale => sale.product))],

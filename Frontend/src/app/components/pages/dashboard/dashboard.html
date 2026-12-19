@@ -21,7 +21,7 @@
             @for (period of filterPeriods; track period) {
               <label>
                 <input class="visually-hidden" type="radio" name="dashboard-period"
-                  [checked]="filterPeriod() === period" (change)="filterPeriod.set(period)" />
+                  [checked]="filterPeriod() === period" (change)="setPeriod(period)" />
                 <span>{{ period }}</span>
               </label>
             }
@@ -29,41 +29,44 @@
         </fieldset>
         @switch (filterPeriod()) {
           @case ('Daily') {
-            <input type="date" aria-label="Date" [value]="filterDate" />
+            <label>Date <input type="date" aria-label="Date" [value]="selectedDate()" (change)="setDate($any($event.target).value)" /></label>
           }
           @case ('Weekly') {
-            <input type="week" aria-label="Week" />
+            <label>Choose a date in the week <input type="date" aria-label="Date in week" [value]="selectedDate()" (change)="setDate($any($event.target).value)" /></label>
           }
           @case ('Monthly') {
-            <input type="month" aria-label="Month" [value]="filterDate.slice(0, 7)" />
+            <label>Month <input type="month" aria-label="Month" [value]="selectedDate().slice(0, 7)" (change)="setDate($any($event.target).value)" /></label>
           }
           @case ('Custom') {
-            <label>Start date <input type="date" /></label>
-            <label>End date <input type="date" /></label>
+            <label>Start date <input type="date" [value]="customStart()" (change)="setCustomStart($any($event.target).value)" /></label>
+            <label>End date <input type="date" [value]="customEnd()" (change)="setCustomEnd($any($event.target).value)" /></label>
           }
         }
       </div>
     </section>
   </section>
 
-  <section class="summary-grid" aria-label="Key statistics">
+  @if (error()) { <p class="dashboard-message error" role="alert">{{ error() }}</p> }
+  @if (pending()) { <p class="dashboard-message" role="status">Loading analytics…</p> }
+
+  <section class="summary-grid" aria-label="Key statistics" aria-busy="{{ pending() }}">
     <article class="summary-card rank-card">
-      <h2>Rank</h2>
+      <h2>New Students</h2>
       <div class="metric-content">
-        <p class="metric-value">#2,369</p>
-        <p class="previous-value">Previous: 914</p>
+        <p class="metric-value">{{ dashboard()?.students?.current ?? 0 | number }}</p>
+        <p class="previous-value">Previous: {{ dashboard()?.students?.previous ?? 0 | number }}</p>
       </div>
-      <p class="update-note">Updates every 24hrs</p>
+      <p class="update-note">For the selected period</p>
     </article>
 
     <article class="summary-card">
       <div class="card-heading">
         <h2>Sales Volume</h2>
-        <span class="change-indicator"><span aria-hidden="true"></span>0%</span>
+        <span class="change-indicator">{{ percentChange(dashboard()?.sales_volume?.current ?? 0, dashboard()?.sales_volume?.previous ?? 0) }}</span>
       </div>
       <div class="metric-content">
-        <p class="metric-value">0</p>
-        <p class="previous-value">Previous: 0</p>
+        <p class="metric-value">{{ dashboard()?.sales_volume?.current ?? 0 | number }}</p>
+        <p class="previous-value">Previous: {{ dashboard()?.sales_volume?.previous ?? 0 | number }}</p>
       </div>
       <span class="accent-line" aria-hidden="true"></span>
     </article>
@@ -71,11 +74,11 @@
     <article class="summary-card">
       <div class="card-heading">
         <h2>Revenue</h2>
-        <span class="change-indicator"><span aria-hidden="true"></span>0%</span>
+        <span class="change-indicator">{{ percentChange(dashboard()?.revenue?.current ?? 0, dashboard()?.revenue?.previous ?? 0) }}</span>
       </div>
       <div class="metric-content">
-        <p class="metric-value">₹0</p>
-        <p class="previous-value">Previous: 0</p>
+        <p class="metric-value">{{ (dashboard()?.revenue?.current ?? 0) | currency:'INR':'symbol':'1.0-2' }}</p>
+        <p class="previous-value">Previous: {{ (dashboard()?.revenue?.previous ?? 0) | currency:'INR':'symbol':'1.0-2' }}</p>
       </div>
       <span class="accent-line" aria-hidden="true"></span>
     </article>
@@ -86,36 +89,33 @@
       <h2 id="analysis-title">Analysis</h2>
       <label class="period-select">
         <span class="visually-hidden">Choose analysis category</span>
-        <select>
-          <option>Sales</option>
-          <option>Enrollments</option>
-          <option>Courses</option>
+        <select [value]="analysis()" (change)="setAnalysis($any($event.target).value)">
+          <option value="sales">Sales</option>
+          <option value="enrollments">Enrollments</option>
+          <option value="courses">Courses</option>
         </select>
         <span class="select-chevron" aria-hidden="true"></span>
       </label>
     </div>
 
-    <div class="chart-card">
+    <div class="chart-card" aria-busy="{{ pending() }}">
       <div class="chart-wrap">
-        <svg class="sales-chart" viewBox="0 0 1300 280" preserveAspectRatio="none" role="img" aria-labelledby="chart-title chart-description">
-          <title id="chart-title">Sales during November</title>
-          <desc id="chart-description">Sales rise to a peak on November 20, reach their highest point on November 22, then settle near zero.</desc>
+        <svg class="sales-chart" viewBox="0 0 1300 280" preserveAspectRatio="none" role="img"
+          aria-labelledby="chart-title chart-description">
+          <title id="chart-title">{{ chartTitle }} from {{ dashboard()?.start_date || selectedDate() }} to {{ dashboard()?.end_date || selectedDate() }}</title>
+          <desc id="chart-description">{{ chartTitle }} aggregated from records in the MongoDB database.</desc>
           <defs>
             <linearGradient id="sales-fill" x1="0" x2="0" y1="0" y2="1">
               <stop offset="0%" stop-color="#7435e8" stop-opacity="0.48" />
               <stop offset="100%" stop-color="#7435e8" stop-opacity="0" />
             </linearGradient>
           </defs>
-          <path class="chart-area" d="M0 188 L100 258 L200 258 L300 258 L400 90 L500 258 L600 20 L700 150 L800 258 L900 210 L1000 226 L1100 222 L1200 258 L1300 258 L1300 280 L0 280 Z" />
-          <path class="chart-line" d="M0 188 L100 258 L200 258 L300 258 L400 90 L500 258 L600 20 L700 150 L800 258 L900 210 L1000 226 L1100 222 L1200 258 L1300 258" />
-          <circle class="chart-point" cx="700" cy="150" r="5" />
+          <path class="chart-area" [attr.d]="chartArea()" />
+          <path class="chart-line" [attr.d]="chartLine()" />
         </svg>
-        <div class="chart-tooltip"><strong>23rd Nov</strong><span><i></i>2,660</span></div>
       </div>
       <div class="date-axis" aria-hidden="true">
-        <span>17th Nov</span><span>18th Nov</span><span>19th Nov</span><span>20th Nov</span>
-        <span>21st Nov</span><span>22nd Nov</span><span>23rd Nov</span><span>24th Nov</span>
-        <span>25th Nov</span><span>26th Nov</span><span>27th Nov</span><span>28th Nov</span><span>29th Nov</span>
+        @for (point of chartLabels(); track $index) { <span>{{ point.label }}</span> }
       </div>
     </div>
   </section>

@@ -2,7 +2,7 @@
   <h1>Courses</h1>
   <div class="actions">
     <button type="button" [disabled]="pending()" (click)="load()">All courses</button>
-    @if (auth.user()?.role === 'educator') {
+    @if (auth.user()?.role === 'educator' || auth.user()?.role === 'organization') {
       <button type="button" [disabled]="pending()" (click)="load(true)">My courses</button>
       <button type="button" [disabled]="pending()" (click)="creating.set(!creating())">{{ creating() ? 'Cancel' : 'Create course' }}</button>
     } @else if (!auth.user()) {
@@ -13,7 +13,7 @@
   @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
   @if (pending()) { <p role="status">Loading…</p> }
 
-  @if (creating() && auth.user()?.role === 'educator') {
+  @if (creating() && (auth.user()?.role === 'educator' || auth.user()?.role === 'organization')) {
     <form #courseForm (submit)="create($event, courseForm)">
       <h2>Create course</h2>
       <label>Title <input name="title" required minlength="3" maxlength="200" /></label>
